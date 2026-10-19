@@ -3,9 +3,9 @@
     "description": "Mini MVC Framework with Twig and Eloquent",
     "type": "project",
     "require": {
-        "twig/twig": "^3.0",
-        "illuminate/database": "^10.0",
-        "illuminate/events": "^10.0",
+        "twig/twig": ">=3.0 <3.15",
+        "illuminate/database": "^8.83",
+        "illuminate/events": "^8.83",
         "vlucas/phpdotenv": "^5.6"
     },
     "autoload": {
@@ -20,15 +20,12 @@
             "email": "akmal@example.com"
         }
     ],
-    "require-dev": {
-        "laravel/pint": "^1.32",
-        "vincentlanglet/twig-cs-fixer": "^4.1"
-    },
     "scripts": {
-        "serve": "php -S 0.0.0.0:8000 -t public",
-        "format": "./vendor/bin/pint",
-        "format:test": "./vendor/bin/pint --test",
-        "format:twig": "./vendor/bin/twig-cs-fixer fix",
-        "format:twig:test": "./vendor/bin/twig-cs-fixer lint"
+        "serve": "php -S 0.0.0.0:8000 router.php"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        }
     }
 }

@@ -4,7 +4,7 @@ Marketplace makanan Bahasa Indonesia berbasis PHP MVC, Twig, Bootstrap, dan Eloq
 
 ## Menjalankan lokal
 
-1. Pastikan PHP 8+, Composer, dan MySQL aktif.
+1. Pastikan PHP 7.4+, Composer, dan MySQL aktif.
 2. Salin `.env.example` menjadi `.env`, lalu isi kredensial database.
 3. Install dependensi:
    ```bash
@@ -20,13 +20,30 @@ Marketplace makanan Bahasa Indonesia berbasis PHP MVC, Twig, Bootstrap, dan Eloq
    ```bash
    composer serve
    ```
-   Setara dengan `php -S 0.0.0.0:8000 -t public`.
+   Setara dengan `php -S 0.0.0.0:8000 router.php`.
 6. Buka `http://localhost:8000`.
 
 Akun seed: `admin` / `password123` (ubah password setelah install). Dashboard penjual: `/seller` — penjual daftar lewat `/register` lalu disetujui admin.
 Akun seed admin: `admin` / `password123`. Dashboard admin: `/admin` (persetujuan penjual, pengguna, kategori, produk, pesanan).
 
 Checkout expo tanpa login: pembeli tekan Beli pada satu menu, isi nama + WA, langsung dapat satu kode ambil, bayar QRIS atau tunai di stan (tanpa payment gateway — verifikasi manual oleh penjual). Lihat `EXPO.md` untuk skema lengkap. Upload foto memakai URL gambar; storage dan validasi upload dapat ditambahkan pada tahap berikutnya.
+
+## Menjalankan dengan Podman
+
+Untuk deployment pada `https://fti.usn.ac.id/expo-ilkom-2026/`, set `APP_BASE_PATH=/expo-ilkom-2026`.
+
+Image aplikasi memakai PHP 7.4 dan MySQL 8. Jalankan dari root project:
+
+```bash
+podman compose up --build -d
+podman compose exec app php setup_db.php
+podman compose exec app php public/migrate.php
+podman compose exec app php database/seed.php
+```
+
+Buka `http://localhost:8000`. Hentikan container dengan `podman compose down`.
+
+Jika `podman compose` belum tersedia, install provider Compose (`podman-compose`) atau jalankan container manual memakai `Dockerfile` dan `compose.yaml` sebagai referensi.
 
 ## 🚀 Fitur
 
@@ -74,7 +91,7 @@ Checkout expo tanpa login: pembeli tekan Beli pada satu menu, isi nama + WA, lan
 
 6. **Jalankan Aplikasi**:
    ```bash
-   php -S localhost:8000 -t public
+   php -S localhost:8000 -t . router.php
    ```
    Buka `http://localhost:8000` di browser Anda.
 
@@ -87,7 +104,8 @@ Checkout expo tanpa login: pembeli tekan Beli pada satu menu, isi nama + WA, lan
 - `config/`: File konfigurasi.
 - `core/`: File inti framework (Jangan diubah kecuali Anda tahu apa yang Anda lakukan).
 - `database/migrations/`: Definisi skema database.
-- `public/`: Titik masuk web (`index.php`) dan aset.
+ - `public/`: Penyimpanan file publik seperti logo, upload, dan skrip migrasi.
+ - `index.php`: Titik masuk web aplikasi.
 
 ## 🛠 Penggunaan
 

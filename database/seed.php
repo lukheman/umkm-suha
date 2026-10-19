@@ -10,7 +10,7 @@ use App\Models\User;
 use Core\Database;
 
 require_once __DIR__.'/../vendor/autoload.php';
-Dotenv\Dotenv::createImmutable(__DIR__.'/..')->load();
+Dotenv\Dotenv::createImmutable(__DIR__.'/..')->safeLoad();
 require_once __DIR__.'/../core/Database.php';
 Database::init();
 

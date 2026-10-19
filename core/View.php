@@ -18,6 +18,7 @@ class View
             self::$twig = new Environment($loader, [
                 'cache' => false,
             ]);
+            self::$twig->addGlobal('basePath', rtrim($_ENV['APP_BASE_PATH'] ?? '', '/'));
         }
     }
 
@@ -38,6 +39,15 @@ class View
                 $data['cartTotal'] = 0;
             }
         }
-        echo self::$twig->render($view.'.twig', $data);
+        $html = self::$twig->render($view.'.twig', $data);
+        $basePath = rtrim($_ENV['APP_BASE_PATH'] ?? '', '/');
+        if ($basePath !== '') {
+            $html = preg_replace(
+                '/(href|src|action)=(["\'])\/(?!\/)/',
+                '$1=$2'.$basePath.'/',
+                $html
+            );
+        }
+        echo $html;
     }
 }

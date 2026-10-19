@@ -20,7 +20,7 @@ class SellerController extends Controller
     {
         $u = $this->user();
         if (! $u || $u->role !== 'seller') {
-            header('Location: /login');
+            header('Location: '.app_url('login'));
 
             return [null, null];
         }
@@ -93,7 +93,7 @@ class SellerController extends Controller
             $o->update(['status' => $to]);
             $this->toast('Status pesanan diubah menjadi '.$to.'.');
         }
-        header('Location: /seller/orders');
+        header('Location: '.app_url('seller/orders'));
     }
 
     public function paid($id)
@@ -103,7 +103,7 @@ class SellerController extends Controller
             $o->update(['payment_status' => 'Lunas']);
             $this->toast('Pesanan ditandai lunas.');
         }
-        header('Location: /seller/orders');
+        header('Location: '.app_url('seller/orders'));
     }
 
     public function products()
@@ -167,7 +167,7 @@ class SellerController extends Controller
     {
         [$u,$s] = [$this->user(), null];
         if (! $u || $u->role !== 'seller') {
-            header('Location: /seller');
+            header('Location: '.app_url('seller'));
 
             return;
         }
@@ -177,7 +177,7 @@ class SellerController extends Controller
         }
         $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
         if ($uploadError) {
-            header('Location: /seller/create?upload='.$uploadError);
+            header('Location: '.app_url('seller/create?upload='.$uploadError));
 
             return;
         }
@@ -192,7 +192,7 @@ class SellerController extends Controller
             'active' => true,
         ]);
         $this->toast('Produk berhasil ditambahkan.');
-        header('Location: /seller/products');
+        header('Location: '.app_url('seller/products'));
     }
 
     public function create()
@@ -213,7 +213,7 @@ class SellerController extends Controller
         }
         $p = Product::where('id', (int) $id)->where('store_id', $s->id)->first();
         if (! $p) {
-            header('Location: /seller/products');
+            header('Location: '.app_url('seller/products'));
 
             return;
         }
@@ -224,7 +224,7 @@ class SellerController extends Controller
     {
         [$u,$s] = [$this->user(), null];
         if (! $u || $u->role !== 'seller') {
-            header('Location: /seller');
+            header('Location: '.app_url('seller'));
 
             return;
         }
@@ -233,7 +233,7 @@ class SellerController extends Controller
         if ($p) {
             $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
             if ($uploadError) {
-                header('Location: /seller/edit/'.$p->id.'?upload='.$uploadError);
+                header('Location: '.app_url('seller/edit/'.$p->id.'?upload='.$uploadError));
 
                 return;
             }
@@ -252,14 +252,14 @@ class SellerController extends Controller
             ]);
             $this->toast('Produk berhasil diubah.');
         }
-        header('Location: /seller/products');
+        header('Location: '.app_url('seller/products'));
     }
 
     public function toggle($id)
     {
         [$u,$s] = [$this->user(), null];
         if (! $u || $u->role !== 'seller') {
-            header('Location: /seller');
+            header('Location: '.app_url('seller'));
 
             return;
         }
@@ -275,14 +275,14 @@ class SellerController extends Controller
             }
             $this->toast($p->active ? 'Produk berhasil diaktifkan.' : 'Produk berhasil dinonaktifkan.');
         }
-        header('Location: /seller/products');
+        header('Location: '.app_url('seller/products'));
     }
 
     public function delete($id)
     {
         [$u,$s] = [$this->user(), null];
         if (! $u || $u->role !== 'seller') {
-            header('Location: /seller');
+            header('Location: '.app_url('seller'));
 
             return;
         }
@@ -293,7 +293,7 @@ class SellerController extends Controller
             $p->delete();
             $this->toast('Produk berhasil dihapus.');
         }
-        header('Location: /seller/products');
+        header('Location: '.app_url('seller/products'));
     }
 
     public function store()
@@ -310,20 +310,20 @@ class SellerController extends Controller
     {
         [$u,$s] = [$this->user(), null];
         if (! $u || $u->role !== 'seller') {
-            header('Location: /seller');
+            header('Location: '.app_url('seller'));
 
             return;
         }
         $s = Store::firstOrCreate(['user_id' => $u->id], ['name' => 'Stan '.$u->name, 'approved' => true]);
         $qris = $this->uploadImage($_FILES['qris'] ?? null, $uploadError);
         if ($uploadError) {
-            header('Location: /seller/store?upload='.$uploadError);
+            header('Location: '.app_url('seller/store?upload='.$uploadError));
 
             return;
         }
         $photo = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
         if ($uploadError) {
-            header('Location: /seller/store?upload='.$uploadError);
+            header('Location: '.app_url('seller/store?upload='.$uploadError));
 
             return;
         }
@@ -342,6 +342,6 @@ class SellerController extends Controller
         }
         $s->update($data);
         $this->toast('Profil toko berhasil disimpan.');
-        header('Location: /seller/store');
+        header('Location: '.app_url('seller/store'));
     }
 }

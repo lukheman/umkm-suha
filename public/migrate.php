@@ -8,7 +8,7 @@ if (php_sapi_name() !== 'cli') {
 require_once __DIR__.'/../vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__.'/../');
-$dotenv->load();
+$dotenv->safeLoad();
 
 use Core\Database;
 use Core\Migration;

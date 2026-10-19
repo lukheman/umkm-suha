@@ -1,0 +1,28 @@
+Options -MultiViews -Indexes
+RewriteEngine On
+
+# Blok akses langsung ke file konfigurasi dan source aplikasi.
+<FilesMatch "^(\.env|\.env\..*|composer\.(json|lock)|phpunit\.xml|.*\.sql)$">
+    Require all denied
+</FilesMatch>
+
+RewriteRule ^(?:app|config|core|database|vendor)(?:/|$) - [F,L]
+
+# Hanya index.php boleh menjadi file PHP yang diakses dari web root.
+RewriteRule ^(?!index\.php$).*\.php$ - [F,L]
+
+# Logo tersedia langsung di root agar tetap tampil pada hosting yang tidak
+# menerapkan rewrite internal.
+RewriteRule ^logo/(.+)$ - [L]
+# Pertahankan URL publik lama untuk file upload yang masih tersimpan di public/.
+RewriteRule ^uploads/(.+)$ public/uploads/$1 [END]
+RewriteRule ^uploads/(.+)$ public/uploads/$1 [END]
+RewriteRule ^sw\.js$ public/sw.js [END]
+
+# Jangan izinkan public/index.php atau file internal diakses langsung.
+RewriteRule ^public(?:/|$) - [F,L]
+
+# Semua route aplikasi masuk ke root index.php.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]

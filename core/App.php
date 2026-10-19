@@ -35,12 +35,12 @@ class App
 
         // Kanonikalisasi URL lama ke route pendek
         if (($url[0] ?? '') === 'auth' && ($url[1] ?? '') === 'login') {
-            header('Location: /login');
+            header('Location: '.app_url('login'));
 
             return;
         }
         if (($url[0] ?? '') === 'auth' && ($url[1] ?? '') === 'logout') {
-            header('Location: /logout');
+            header('Location: '.app_url('logout'));
 
             return;
         }
@@ -83,6 +83,10 @@ class App
 
         // Fallback for PHP built-in server where .htaccess is ignored
         $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $basePath = rtrim($_ENV['APP_BASE_PATH'] ?? '', '/');
+        if ($basePath !== '' && (rtrim($path, '/') === $basePath || strpos($path, $basePath.'/') === 0)) {
+            $path = substr($path, strlen($basePath));
+        }
         $path = trim($path, '/');
         if (! empty($path) && strpos($path, 'index.php') === false) {
             return explode('/', filter_var($path, FILTER_SANITIZE_URL));

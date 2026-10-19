@@ -15,7 +15,7 @@ class AdminController extends Controller
     {
         $u = isset($_SESSION['user']) ? User::find($_SESSION['user']) : null;
         if (! $u || $u->role !== 'admin') {
-            header('Location: /login');
+            header('Location: '.app_url('login'));
 
             return null;
         }
@@ -149,7 +149,7 @@ class AdminController extends Controller
         } else {
             $this->toast('Gagal menambahkan. Username sudah terdaftar atau data tidak valid.', 'danger');
         }
-        header('Location: /admin/sellers');
+        header('Location: '.app_url('admin/sellers'));
     }
 
     public function updateSeller($id)
@@ -160,7 +160,7 @@ class AdminController extends Controller
         $u = User::where('id', (int) $id)->where('role', 'seller')->first();
         if (! $u) {
             $this->toast('Penjual tidak ditemukan.', 'danger');
-            header('Location: /admin/sellers');
+            header('Location: '.app_url('admin/sellers'));
 
             return;
         }
@@ -195,7 +195,7 @@ class AdminController extends Controller
             Store::create($storeData);
         }
         $this->toast('Penjual berhasil diubah.');
-        header('Location: /admin/sellers');
+        header('Location: '.app_url('admin/sellers'));
     }
 
     public function delSeller($id)
@@ -218,7 +218,7 @@ class AdminController extends Controller
             $u->delete();
             $this->toast('Penjual beserta toko & produknya berhasil dihapus.');
         }
-        header('Location: /admin/sellers');
+        header('Location: '.app_url('admin/sellers'));
     }
 
     public function users()
@@ -249,7 +249,7 @@ class AdminController extends Controller
         } else {
             $this->toast('Gagal menambahkan. Username sudah terdaftar atau data tidak valid.', 'danger');
         }
-        header('Location: /admin/users');
+        header('Location: '.app_url('admin/users'));
     }
 
     public function categories()
@@ -262,13 +262,13 @@ class AdminController extends Controller
             $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
             if ($uploadError) {
                 $this->toast($this->uploadErrorMessage($uploadError), 'danger');
-                header('Location: /admin/categories');
+                header('Location: '.app_url('admin/categories'));
 
                 return;
             }
             Category::firstOrCreate(['name' => $name], ['slug' => strtolower(preg_replace('/[^a-z0-9]+/i', '-', $name)), 'image' => $image]);
             $this->toast('Kategori berhasil ditambahkan.');
-            header('Location: /admin/categories');
+            header('Location: '.app_url('admin/categories'));
 
             return;
         }
@@ -286,7 +286,7 @@ class AdminController extends Controller
             $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
             if ($uploadError) {
                 $this->toast($this->uploadErrorMessage($uploadError), 'danger');
-                header('Location: /admin/categories');
+                header('Location: '.app_url('admin/categories'));
 
                 return;
             }
@@ -302,7 +302,7 @@ class AdminController extends Controller
             $c->update($data);
             $this->toast('Kategori berhasil diubah.');
         }
-        header('Location: /admin/categories');
+        header('Location: '.app_url('admin/categories'));
     }
 
     public function delCategory($id)
@@ -320,7 +320,7 @@ class AdminController extends Controller
         } else {
             $this->toast('Kategori masih dipakai produk, tidak bisa dihapus.', 'danger');
         }
-        header('Location: /admin/categories');
+        header('Location: '.app_url('admin/categories'));
     }
 
     public function products()
@@ -367,7 +367,7 @@ class AdminController extends Controller
         } else {
             $this->toast('Gagal menambahkan. Stan atau nama produk tidak valid.', 'danger');
         }
-        header('Location: /admin/products');
+        header('Location: '.app_url('admin/products'));
     }
 
     public function toggleProduct($id)
@@ -386,7 +386,7 @@ class AdminController extends Controller
             }
             $this->toast($p->active ? 'Produk berhasil diaktifkan.' : 'Produk berhasil dinonaktifkan.');
         }
-        header('Location: /admin/products');
+        header('Location: '.app_url('admin/products'));
     }
 
     public function orders()

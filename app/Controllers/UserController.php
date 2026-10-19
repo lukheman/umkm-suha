@@ -27,7 +27,7 @@ class UserController extends Controller
             ]);
             $this->toast('User berhasil ditambahkan.');
         }
-        header('Location: /user');
+        header('Location: '.app_url('user'));
     }
 
     public function edit($id)
@@ -36,7 +36,7 @@ class UserController extends Controller
         if ($user) {
             $this->view('users/edit', ['user' => $user]);
         } else {
-            header('Location: /user');
+            header('Location: '.app_url('user'));
         }
     }
 
@@ -50,7 +50,7 @@ class UserController extends Controller
             ]);
             $this->toast('User berhasil diubah.');
         }
-        header('Location: /user');
+        header('Location: '.app_url('user'));
     }
 
     public function delete($id)
@@ -60,6 +60,6 @@ class UserController extends Controller
             $user->delete();
             $this->toast('User berhasil dihapus.');
         }
-        header('Location: /user');
+        header('Location: '.app_url('user'));
     }
 }

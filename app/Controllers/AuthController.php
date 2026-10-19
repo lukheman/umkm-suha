@@ -13,7 +13,7 @@ class AuthController extends Controller
             $u = User::where('username', trim($_POST['username'] ?? ''))->first();
             if ($u && password_verify($_POST['password'], $u->password)) {
                 $_SESSION['user'] = $u->id;
-                header('Location: '.($u->role === 'admin' ? '/admin' : ($u->role === 'seller' ? '/seller' : '/')));
+                header('Location: '.app_url($u->role === 'admin' ? 'admin' : ($u->role === 'seller' ? 'seller' : '')));
 
                 return;
             } $error = 'Username atau password salah.';
@@ -32,7 +32,7 @@ class AuthController extends Controller
             } else {
                 $this->toast('Gagal mendaftar. Username sudah dipakai / tidak valid, atau no. WA tidak valid.', 'danger');
             }
-            header('Location: /login');
+            header('Location: '.app_url('login'));
 
             return;
         }$this->view('auth/register', ['title' => 'Daftar Penjual']);
@@ -43,6 +43,6 @@ class AuthController extends Controller
         session_destroy();
         session_start();
         $_SESSION['toast'] = ['message' => 'Anda berhasil keluar.', 'type' => 'success'];
-        header('Location: /');
+        header('Location: '.app_url(''));
     }
 }

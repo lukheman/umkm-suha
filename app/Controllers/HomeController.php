@@ -76,7 +76,7 @@ class HomeController extends Controller
                 return;
             }
             $this->toast('Produk tidak tersedia.', 'danger');
-            header('Location: /');
+            header('Location: '.app_url(''));
 
             return;
         }
@@ -89,7 +89,7 @@ class HomeController extends Controller
                 return;
             }
             $this->toast('Stok tidak cukup. Sisa: '.$p->stock.'.', 'danger');
-            header('Location: /home/store/'.$p->store_id);
+            header('Location: '.app_url('home/store/'.$p->store_id));
 
             return;
         }
@@ -101,7 +101,7 @@ class HomeController extends Controller
             return;
         }
         $this->toast($p->name.' ditambahkan ke keranjang.');
-        header('Location: /home/store/'.$p->store_id);
+        header('Location: '.app_url('home/store/'.$p->store_id));
     }
 
     private function cartJson($ok, $message, $pid = 0, $qty = 0)
@@ -153,7 +153,7 @@ class HomeController extends Controller
 
             return;
         }
-        header('Location: /home/cart');
+        header('Location: '.app_url('home/cart'));
     }
 
     public function cartRemove($id)
@@ -162,7 +162,7 @@ class HomeController extends Controller
         unset($cart[(int) $id]);
         $_SESSION['cart'] = $cart;
         $this->toast('Item dihapus dari keranjang.');
-        header('Location: /home/cart');
+        header('Location: '.app_url('home/cart'));
     }
 
     public function index()
@@ -307,7 +307,7 @@ class HomeController extends Controller
                     }
                 }
                 $_SESSION['cart'] = $cart;
-                header('Location: /home/success/'.$group);
+                header('Location: '.app_url('home/success/'.$group));
 
                 return;
             }
@@ -319,7 +319,7 @@ class HomeController extends Controller
     {
         $s = Store::where('id', (int) $id)->where('approved', true)->first();
         if (! $s) {
-            header('Location: /');
+            header('Location: '.app_url(''));
 
             return;
         }
