@@ -49,6 +49,7 @@
       <thead>
         <tr>
           <th>Kode</th>
+          <th>Produk</th>
           <th>Pemesan</th>
           <th>Total</th>
           <th>Bayar</th>
@@ -60,6 +61,13 @@
         {% for o in orders %}
           <tr>
             <td><strong>{{ o.pickup_code }}</strong></td>
+            <td>
+              {% for item in o.items %}
+                <div><strong>{{ item.quantity }}x</strong> {{ item.product ? item.product.name|e : 'Produk dihapus' }}</div>
+              {% else %}
+                <span class="text-secondary">-</span>
+              {% endfor %}
+            </td>
             <td>{{ o.customer_name|e }}</td>
             <td>Rp {{ o.total|number_format(0, ',', '.') }}</td>
             <td>
@@ -76,7 +84,7 @@
           </tr>
         {% else %}
           <tr>
-            <td colspan="6" class="text-secondary">Belum ada pesanan.</td>
+            <td colspan="7" class="text-secondary">Belum ada pesanan.</td>
           </tr>
         {% endfor %}
       </tbody>

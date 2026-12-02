@@ -44,7 +44,7 @@ class SellerController extends Controller
         if (! $u) {
             return;
         }
-        $orders = $s ? Order::where('store_id', $s->id)->orderBy('id', 'desc')->limit(20)->get() : [];
+        $orders = $s ? Order::with('items.product')->where('store_id', $s->id)->orderBy('id', 'desc')->limit(20)->get() : [];
         $today = date('Y-m-d');
         $this->sellerView('seller/dashboard', 'dashboard', $s, [
             'title' => 'Dashboard Penjual',
@@ -63,7 +63,7 @@ class SellerController extends Controller
             return;
         }
         $status = $_GET['status'] ?? '';
-        $query = Order::where('store_id', $s->id)->orderBy('id', 'desc')->limit(200);
+        $query = Order::with('items.product')->where('store_id', $s->id)->orderBy('id', 'desc')->limit(200);
         if (in_array($status, ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'], true)) {
             $query->where('status', $status);
         }

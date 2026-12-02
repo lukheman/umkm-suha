@@ -24,6 +24,7 @@
       <thead>
         <tr>
           <th>Kode</th>
+          <th>Produk</th>
           <th>Pemesan</th>
           <th>Total</th>
           <th>Bayar</th>
@@ -38,6 +39,17 @@
               <strong>{{ o.pickup_code }}</strong>{% if o.note %}
                 <br /><small class="text-secondary">“{{ o.note|e }}”</small>
               {% endif %}
+            </td>
+            <td>
+              {% for item in o.items %}
+                <div>
+                  <strong>{{ item.quantity }}x</strong>
+                  {{ item.product ? item.product.name|e : 'Produk dihapus' }}
+                  {% if item.variant %}<small class="text-secondary">({{ item.variant|e }})</small>{% endif %}
+                </div>
+              {% else %}
+                <span class="text-secondary">Tidak ada detail produk</span>
+              {% endfor %}
             </td>
             <td>
               {{ o.customer_name|e }}{% if o.buyer_phone %}
@@ -93,7 +105,7 @@
           </tr>
         {% else %}
           <tr>
-            <td colspan="6" class="text-secondary">Tidak ada pesanan.</td>
+            <td colspan="7" class="text-secondary">Tidak ada pesanan.</td>
           </tr>
         {% endfor %}
       </tbody>
