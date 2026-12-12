@@ -1,0 +1,50 @@
+{% extends 'seller/base.twig' %}
+{% block seller_content %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/seller">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Akun Saya</li>
+    </ol>
+  </nav>
+  <h1 class="gf-h2"><i class="bi bi-person-circle"></i> Akun Saya</h1>
+  <p class="text-secondary">Peran: penjual{% if store %} • Toko: {{ store.name|e }}{% endif %}</p>
+  <div class="card p-4 reveal" style="max-width:640px">
+    <form method="post" action="/seller/updateProfile" class="row g-2">
+      <div class="col-12">
+        <label class="form-label">Nama lengkap *</label>
+        <input class="form-control" name="name" maxlength="100" value="{{ u.name|e }}" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Username *</label>
+        <input
+          class="form-control"
+          name="username"
+          maxlength="50"
+          value="{{ u.username|e }}"
+          required
+          autocomplete="username"
+        />
+      </div>
+      <div class="col-12">
+        <label class="form-label">No. WA</label>
+        <input
+          class="form-control"
+          type="tel"
+          name="phone"
+          maxlength="20"
+          value="{{ u.phone|default('')|e }}"
+          placeholder="081234567890"
+        />
+      </div>
+      <div class="col-12">
+        <label class="form-label">
+          Password baru <small class="text-secondary">(kosongkan bila tidak diganti, min. 6 karakter)</small>
+        </label>
+        <input class="form-control" type="password" name="password" autocomplete="new-password" />
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Simpan profil</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

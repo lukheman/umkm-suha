@@ -6,37 +6,44 @@
     </ol>
   </nav>
   <h1 class="gf-h2">Halo, {{ store ? store.name : 'Penjual' }}!</h1>
-  {% if store and store.booth_number %}
+  {% if store and store.address %}
     <p class="text-secondary">
-      Stan {{ store.booth_number }}
+      <i class="bi bi-geo-alt"></i> {{ store.address|e }}{% if store.opening_hours %} • <i class="bi bi-clock"></i> {{ store.opening_hours|e }}{% endif %}
     </p>
   {% else %}
     <div class="alert alert-warning">
-      Lengkapi profil toko + nomor stan di <a href="/seller/store">Profil Toko</a>.
+      Lengkapi alamat toko di <a href="/seller/store">Profil Toko</a> agar pembeli bisa menemukan dan memesan
+      darimu.
+    </div>
+  {% endif %}
+  {% if store and store.delivery_fee is null %}
+    <div class="alert alert-info">
+      <i class="bi bi-bicycle"></i> Kamu belum melayani antar lokal. Aktifkan di
+      <a href="/seller/store">Profil Toko</a> dan tentukan ongkirnya.
     </div>
   {% endif %}
   <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-      <div class="card p-3 h-100" style="border-top:4px solid #7C9A2E">
+      <div class="card p-3 h-100 reveal" style="border-top:4px solid #128C4C">
         <small class="text-secondary">Omzet hari ini</small><h2 class="price mb-0">
           Rp {{ revenueToday|number_format(0, ',', '.') }}
         </h2>
       </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="card p-3 h-100" style="border-top:4px solid #E2543A">
+      <div class="card p-3 h-100 reveal" style="border-top:4px solid #117A43">
         <small class="text-secondary">Total omzet</small><h2 class="mb-0">
           Rp {{ revenueTotal|number_format(0, ',', '.') }}
         </h2>
       </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="card p-3 h-100" style="border-top:4px solid #C0262D">
+      <div class="card p-3 h-100 reveal" style="border-top:4px solid #B42318">
         <small class="text-secondary">Perlu diproses</small><h2 class="mb-0">{{ activeOrders }}</h2>
       </div>
     </div>
     <div class="col-6 col-md-3">
-      <div class="card p-3 h-100" style="border-top:4px solid #2B4570">
+      <div class="card p-3 h-100 reveal" style="border-top:4px solid #14666B">
         <small class="text-secondary">Selesai / produk aktif</small><h2 class="mb-0">
           {{ doneCount }} / {{ productCount }}
         </h2>
@@ -44,7 +51,7 @@
     </div>
   </div>
   <h4>Pesanan terbaru</h4>
-  <div class="card p-3 datatable-card">
+  <div class="card p-3 datatable-card reveal">
     <table class="table table-hover align-middle mb-0 datatable w-100" data-paging="off">
       <thead>
         <tr>

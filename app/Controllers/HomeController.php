@@ -11,7 +11,7 @@ use Core\Controller;
 
 class HomeController extends Controller
 {
-    // Keranjang belanja (session): [product_id => qty], checkout dikelompokkan per stan.
+    // Keranjang belanja (session): [product_id => qty], checkout dikelompokkan per toko.
     private function cartGroups()
     {
         $cart = $_SESSION['cart'] ?? [];
@@ -41,10 +41,10 @@ class HomeController extends Controller
             if (! $p) {
                 continue;
             }
-            $qty = max(1, min(10, (int) $qty));
+            $qty = max(1, min(99, (int) $qty));
             $p->qty = $qty;
             $p->subtotal = (float) $p->price * $qty;
-            $p->store_name = $storeMap[$p->store_id]->name ?? 'Stan '.$p->store_id;
+            $p->store_name = $storeMap[$p->store_id]->name ?? 'Toko '.$p->store_id;
             $sid = $p->store_id;
             if (! isset($groups[$sid])) {
                 $groups[$sid] = ['store_id' => $sid, 'store' => $storeMap[$sid] ?? null, 'items' => [], 'subtotal' => 0];
@@ -66,7 +66,7 @@ class HomeController extends Controller
     public function cartAdd()
     {
         $pid = (int) ($_POST['product_id'] ?? 0);
-        $qty = max(1, min(10, (int) ($_POST['qty'] ?? 1)));
+        $qty = max(1, min(99, (int) ($_POST['qty'] ?? 1)));
         $ajax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
         $p = Product::find($pid);
         if (! $p || ! $p->active) {
@@ -81,7 +81,7 @@ class HomeController extends Controller
             return;
         }
         $cart = $_SESSION['cart'] ?? [];
-        $new = min(10, ($cart[$pid] ?? 0) + $qty);
+        $new = min(99, ($cart[$pid] ?? 0) + $qty);
         if ($new > $p->stock) {
             if ($ajax) {
                 $this->cartJson(false, 'Stok tidak cukup. Sisa: '.$p->stock.'.');
@@ -119,7 +119,7 @@ class HomeController extends Controller
         if ($cart) {
             $ids = array_map('intval', array_keys($cart));
             foreach (Product::whereIn('id', $ids)->where('active', true)->get() as $p) {
-                $total += (float) $p->price * max(1, min(10, (int) ($cart[$p->id] ?? 0)));
+                $total += (float) $p->price * max(1, min(99, (int) ($cart[$p->id] ?? 0)));
             }
         }
 
@@ -186,8 +186,10 @@ class HomeController extends Controller
             $products = $products->filter(fn ($p) => in_array($p->store_id, $approvedIds))->values();
             $categories = Category::all();
             $storeMap = [];
+            $deliveryMap = [];
             foreach ($stores as $s) {
                 $storeMap[$s->id] = $s->name;
+                $deliveryMap[$s->id] = $s->delivery_fee ?? null;
             }
             $catMap = [];
             foreach ($categories as $c) {
@@ -205,6 +207,7 @@ class HomeController extends Controller
             foreach ($products as $p) {
                 $p->store_name = $storeMap[$p->store_id] ?? 'Toko';
                 $p->category_name = $catMap[$p->category_id] ?? '';
+                $p->store_delivery_fee = $deliveryMap[$p->store_id] ?? null;
             }
         } catch (\Throwable $e) {
             $products = [];
@@ -214,7 +217,7 @@ class HomeController extends Controller
             $db_error = 'Database belum siap. Jalankan migrasi.';
         }
         $this->view('home/index', [
-            'title' => 'KewirausahaanDigital FTI',
+            'title' => 'UMKM Lokal — Marketplace UMKM',
             'products' => $products, 'stores' => $stores, 'categories' => $categories,
             'cat_images' => $catImages ?? [],
             'q' => $q, 'cat' => $cat,
@@ -226,7 +229,8 @@ class HomeController extends Controller
     public function checkout()
     {
         $error = null;
-        $old = ['name' => '', 'phone' => '', 'payment' => 'QRIS', 'note' => ''];
+        $old = ['name' => '', 'phone' => '', 'payment' => 'QRIS', 'note' => '', 'address' => ''];
+        $fulfillments = [];
         $scoped = (int) ($_GET['store'] ?? $_POST['store_id'] ?? 0);
         [$allGroups,$allGrand] = $this->cartGroups();
         $groups = $allGroups;
@@ -240,21 +244,47 @@ class HomeController extends Controller
         } else {
             $scoped = 0;
         }
-        // Konfirmasi pesanan oleh pembeli (tanpa login), satu order per stan.
+        // Konfirmasi pesanan oleh pembeli (tanpa login), satu order per toko.
+        // Pemenuhan dipilih per toko: 'pickup' (ambil di toko) atau 'delivery' (diantar, ongkir flat toko).
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['step'] ?? '') === 'confirm') {
             $name = trim($_POST['name'] ?? '');
             $phone = trim($_POST['phone'] ?? '');
-            $payment = $_POST['payment'] ?? '';
+            $paymentRaw = $_POST['payment'] ?? '';
+            $payment = $paymentRaw === 'QRIS' ? 'QRIS' : ($paymentRaw === 'Tunai' || $paymentRaw === 'Tunai di stan' ? 'Tunai' : '');
             $note = trim($_POST['note'] ?? '');
-            $old = ['name' => $name, 'phone' => $phone, 'payment' => $payment, 'note' => $note];
+            $address = substr(trim($_POST['address'] ?? ''), 0, 255);
+            $old = ['name' => $name, 'phone' => $phone, 'payment' => $paymentRaw, 'note' => $note, 'address' => $address];
+            $hasDelivery = false;
+            $deliveryUnavailable = false;
+            foreach ($groups as $g) {
+                $sid = (int) $g['store_id'];
+                $want = $_POST['fulfillment_'.$sid] ?? 'pickup';
+                if ($want === 'delivery') {
+                    if ($g['store'] && $g['store']->delivery_fee !== null) {
+                        $fulfillments[$sid] = 'delivery';
+                        $hasDelivery = true;
+                    } else {
+                        $deliveryUnavailable = true;
+                        $fulfillments[$sid] = 'pickup';
+                    }
+                } else {
+                    $fulfillments[$sid] = 'pickup';
+                }
+            }
             if (! $groups) {
-                $error = 'Keranjang kosong. Pilih menu dulu.';
+                $error = 'Keranjang kosong. Pilih produk dulu.';
             } elseif ($name === '' || mb_strlen($name) > 100) {
                 $error = 'Nama pemesan wajib diisi (maks 100 karakter).';
+            } elseif ($hasDelivery && $phone === '') {
+                $error = 'No. WA wajib diisi untuk pesanan yang diantar (penjual perlu menghubungimu).';
             } elseif ($phone !== '' && ! preg_match('/^[+0-9][0-9 \-]{7,17}$/', $phone)) {
                 $error = 'Nomor WA tidak valid. Contoh: 081234567890.';
-            } elseif (! in_array($payment, ['QRIS', 'Tunai di stan'], true)) {
-                $error = 'Pilih metode pembayaran: QRIS atau Tunai di stan.';
+            } elseif ($hasDelivery && $address === '') {
+                $error = 'Alamat antar wajib diisi untuk pesanan yang diantar.';
+            } elseif ($deliveryUnavailable) {
+                $error = 'Salah satu toko hanya melayani ambil di toko, bukan antar.';
+            } elseif ($payment === '') {
+                $error = 'Pilih metode pembayaran: QRIS atau Tunai.';
             } else {
                 foreach ($groups as $g) {
                     foreach ($g['items'] as $item) {
@@ -271,7 +301,8 @@ class HomeController extends Controller
                 foreach ($groups as $g) {
                     $store = $g['store'];
                     $sid = $store ? $store->id : $g['items'][0]->store_id;
-                    $booth = ($store && $store->booth_number) ? $store->booth_number : 'S'.$sid;
+                    $fulfillment = $fulfillments[(int) $sid] ?? 'pickup';
+                    $shipping = $fulfillment === 'delivery' && $store && $store->delivery_fee !== null ? (float) $store->delivery_fee : 0;
                     $order = Order::create([
                         'user_id' => $_SESSION['user'] ?? null,
                         'store_id' => $sid,
@@ -279,11 +310,12 @@ class HomeController extends Controller
                         'pickup_code' => null,
                         'customer_name' => $name,
                         'buyer_phone' => $phone !== '' ? $phone : null,
-                        'address' => 'Ambil di stan',
-                        'fulfillment' => 'pickup',
+                        'address' => $fulfillment === 'delivery' ? $address : 'Ambil di toko',
+                        'fulfillment' => $fulfillment,
                         'payment_method' => $payment,
                         'payment_status' => 'Belum bayar',
-                        'total' => $g['subtotal'],
+                        'shipping_cost' => $shipping,
+                        'total' => $g['subtotal'] + $shipping,
                         'status' => 'Menunggu',
                         'note' => $note !== '' ? $note : null,
                     ]);
@@ -293,11 +325,10 @@ class HomeController extends Controller
                             'product_id' => $item->id,
                             'quantity' => $item->qty,
                             'price' => (float) $item->price,
-                            'variant' => null,
-                        ]);
+                                                    ]);
                         Product::where('id', $item->id)->decrement('stock', $item->qty);
                     }
-                    $pickup = $booth.'-'.str_pad($order->id, 3, '0', STR_PAD_LEFT);
+                    $pickup = 'T'.$sid.'-'.str_pad($order->id, 3, '0', STR_PAD_LEFT);
                     $order->update(['pickup_code' => $pickup]);
                 }
                 $cart = $_SESSION['cart'] ?? [];
@@ -312,7 +343,13 @@ class HomeController extends Controller
                 return;
             }
         }
-        $this->view('home/checkout', ['title' => 'Checkout Expo', 'groups' => $groups, 'grand' => $grand, 'scoped' => $scoped, 'error' => $error, 'old' => $old]);
+        $shipTotal = 0;
+        foreach ($groups as $g) {
+            if (($fulfillments[(int) $g['store_id']] ?? 'pickup') === 'delivery' && $g['store'] && $g['store']->delivery_fee !== null) {
+                $shipTotal += (float) $g['store']->delivery_fee;
+            }
+        }
+        $this->view('home/checkout', ['title' => 'Checkout', 'groups' => $groups, 'grand' => $grand + $shipTotal, 'ship' => $shipTotal, 'fulfillments' => $fulfillments, 'scoped' => $scoped, 'error' => $error, 'old' => $old]);
     }
 
     public function store($id)
@@ -335,6 +372,31 @@ class HomeController extends Controller
         $this->view('home/store', ['title' => $s->name, 'store' => $s, 'products' => $products, 'cart' => $_SESSION['cart'] ?? []]);
     }
 
+    public function product($id)
+    {
+        $p = Product::where('id', (int) $id)->where('active', true)->first();
+        $store = $p ? Store::where('id', $p->store_id)->where('approved', true)->first() : null;
+        if (! $p || ! $store) {
+            header('Location: '.app_url(''));
+
+            return;
+        }
+        $catMap = [];
+        foreach (Category::all() as $c) {
+            $catMap[$c->id] = $c->name;
+        }
+        $p->store_name = $store->name;
+        $p->category_name = $catMap[$p->category_id] ?? '';
+        $p->store_delivery_fee = $store->delivery_fee;
+        $related = Product::where('store_id', $store->id)->where('active', true)->where('id', '!=', $p->id)->orderBy('id', 'desc')->limit(4)->get();
+        foreach ($related as $r) {
+            $r->store_name = $store->name;
+            $r->category_name = $catMap[$r->category_id] ?? '';
+            $r->store_delivery_fee = $store->delivery_fee;
+        }
+        $this->view('home/product', ['title' => $p->name, 'p' => $p, 'store' => $store, 'related' => $related, 'cart' => $_SESSION['cart'] ?? []]);
+    }
+
     public function success($group = null)
     {
         $orders = [];
@@ -351,8 +413,7 @@ class HomeController extends Controller
                 }
             }
             foreach ($orders as $o) {
-                $o->store_name = $storeMap[$o->store_id]->name ?? 'Stan '.$o->store_id;
-                $o->booth = ($storeMap[$o->store_id]->booth_number ?? null) ?: 'S'.$o->store_id;
+                $o->store_name = $storeMap[$o->store_id]->name ?? 'Toko '.$o->store_id;
                 $o->qris_image = $storeMap[$o->store_id]->qris_image ?? null;
             }
         }
@@ -381,10 +442,25 @@ class HomeController extends Controller
                 }
             }
             foreach ($orders as $o) {
-                $o->store_name = $storeMap[$o->store_id]->name ?? 'Stan '.$o->store_id;
-                $o->booth = ($storeMap[$o->store_id]->booth_number ?? null) ?: 'S'.$o->store_id;
+                $o->store_name = $storeMap[$o->store_id]->name ?? 'Toko '.$o->store_id;
             }
         }
         $this->view('home/track', ['title' => 'Lacak Pesanan', 'kode' => $code, 'searched' => $searched, 'orders' => $orders]);
+    }
+
+    public function orderDetail($code = null)
+    {
+        $code = urldecode((string) $code);
+        $o = $code !== '' ? Order::with('items.product')->where('pickup_code', $code)->first() : null;
+        if (! $o) {
+            $this->toast('Kode pesanan tidak ditemukan.', 'danger');
+            header('Location: '.app_url('home/track'.($code !== '' ? '?kode='.urlencode($code) : '')));
+
+            return;
+        }
+        $store = Store::find($o->store_id);
+        $o->store_name = $store ? $store->name : 'Toko '.$o->store_id;
+        $o->qris_image = $store->qris_image ?? null;
+        $this->view('home/order_detail', ['title' => 'Detail Pesanan '.$o->pickup_code, 'o' => $o, 'store' => $store]);
     }
 }

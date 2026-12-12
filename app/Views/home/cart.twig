@@ -9,12 +9,12 @@
         </div>
         <h3>Keranjang masih kosong</h3>
         <p class="text-secondary">
-          Pilih menu lalu tekan <strong>Tambah</strong>.
+          Pilih produk lalu tekan <strong>Tambah</strong>.
         </p><a href="/" class="btn btn-primary">Lihat menu</a>
       </div>
     {% else %}
       {% for g in groups %}
-        <div class="card p-3 mb-3">
+        <div class="card p-3 mb-3 reveal">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <strong>
               {% if g.store and g.store.photo %}
@@ -28,11 +28,11 @@
               {% else %}
                 <i class="bi bi-shop"></i>
               {% endif %}
-              {{ g.store ? g.store.name : 'Stan' }}
+              {{ g.store ? g.store.name : 'Toko' }}
             </strong>
-            <span class="badge bg-secondary">
-              Stan {{ g.store and g.store.booth_number ? g.store.booth_number : '—' }}
-            </span>
+            {% if g.store and g.store.address %}
+              <span class="badge bg-secondary"><i class="bi bi-geo-alt"></i> {{ g.store.address|e }}</span>
+            {% endif %}
           </div>
           {% for p in g.items %}
             <div class="d-flex gap-3 py-3 border-bottom align-items-start">
@@ -78,7 +78,7 @@
             </div>
           {% endfor %}
           <div class="d-flex justify-content-between pt-2">
-            <span class="text-secondary">Subtotal stan</span><strong>Rp {{ g.subtotal|number_format(0, ',', '.') }}</strong>
+            <span class="text-secondary">Subtotal toko</span><strong>Rp {{ g.subtotal|number_format(0, ',', '.') }}</strong>
           </div>
           <a href="/home/checkout?store={{ g.store_id }}" class="btn btn-primary w-100 mt-2">
             Checkout — Rp {{ g.subtotal|number_format(0, ',', '.') }}

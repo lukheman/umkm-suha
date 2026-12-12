@@ -27,7 +27,7 @@ class AdminController extends Controller
     {
         $data['menu'] = $menu;
         $data['chrome'] = 'admin';
-        $data['panel'] = 'Admin Expo';
+        $data['panel'] = 'Admin';
         $this->view($tpl, $data);
     }
 
@@ -97,7 +97,7 @@ class AdminController extends Controller
             return;
         }
         $this->adminView('admin/dashboard', 'dashboard', [
-            'title' => 'Admin Expo',
+            'title' => 'Admin',
             'sellers' => User::where('role', 'seller')->count(),
             'stores' => Store::count(),
             'products' => Product::count(),
@@ -116,7 +116,8 @@ class AdminController extends Controller
             $store = Store::where('user_id', $u->id)->first();
             $u->store = $store;
             $u->store_name = $store->name ?? null;
-            $u->booth_number = $store->booth_number ?? null;
+            $u->store_id = $store ? $store->id : null;
+            $u->store_approved = $store ? (bool) $store->approved : false;
             $u->product_count = $store ? Product::where('store_id', $store->id)->count() : 0;
         }
         $this->adminView('admin/sellers', 'sellers', ['title' => 'Kelola Penjual', 'sellers' => $rows]);
@@ -142,7 +143,7 @@ class AdminController extends Controller
             ]);
             Store::create([
                 'user_id' => $u->id,
-                'name' => $storeName !== '' ? $storeName : 'Stan '.$name,
+                'name' => $storeName !== '' ? $storeName : 'Toko '.$name,
                 'approved' => true,
             ]);
             $this->toast('Penjual berhasil ditambahkan.');
@@ -184,8 +185,7 @@ class AdminController extends Controller
 
         $store = Store::where('user_id', $u->id)->first();
         $storeData = [
-            'name' => substr(trim($_POST['store_name'] ?? ($store->name ?? 'Stan '.$data['name'])), 0, 100),
-            'booth_number' => substr(trim($_POST['booth_number'] ?? ''), 0, 10) ?: null,
+            'name' => substr(trim($_POST['store_name'] ?? ($store->name ?? 'Toko '.$data['name'])), 0, 100),
             'approved' => true,
         ];
         if ($store) {
@@ -198,6 +198,21 @@ class AdminController extends Controller
         header('Location: '.app_url('admin/sellers'));
     }
 
+    private function deleteWithStore($u)
+    {
+        $store = Store::where('user_id', $u->id)->first();
+        if ($store) {
+            foreach (Product::where('store_id', $store->id)->get() as $p) {
+                if ($p->image && str_starts_with($p->image, '/uploads/')) {
+                    @unlink(__DIR__.'/../../public'.$p->image);
+                }
+                $p->delete();
+            }
+            $store->delete();
+        }
+        $u->delete();
+    }
+
     public function delSeller($id)
     {
         if (! $this->admin()) {
@@ -205,18 +220,27 @@ class AdminController extends Controller
         }
         $u = User::where('id', (int) $id)->where('role', 'seller')->first();
         if ($u) {
-            $store = Store::where('user_id', $u->id)->first();
-            if ($store) {
-                foreach (Product::where('store_id', $store->id)->get() as $p) {
-                    if ($p->image && str_starts_with($p->image, '/uploads/')) {
-                        @unlink(__DIR__.'/../../public'.$p->image);
-                    }
-                    $p->delete();
-                }
-                $store->delete();
-            }
-            $u->delete();
+            $this->deleteWithStore($u);
             $this->toast('Penjual beserta toko & produknya berhasil dihapus.');
+        }
+        header('Location: '.app_url('admin/sellers'));
+    }
+
+    public function toggleStore($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $s = Store::find((int) $id);
+        if ($s) {
+            $s->update(['approved' => ! $s->approved]);
+            if (($_GET['format'] ?? '') === 'json') {
+                header('Content-Type: application/json');
+                echo json_encode(['ok' => true, 'approved' => (bool) $s->approved]);
+
+                return;
+            }
+            $this->toast($s->approved ? 'Toko ditampilkan di katalog.' : 'Toko disembunyikan dari katalog.');
         }
         header('Location: '.app_url('admin/sellers'));
     }
@@ -237,18 +261,77 @@ class AdminController extends Controller
         $name = substr(trim($_POST['name'] ?? ''), 0, 100);
         $username = substr(trim($_POST['username'] ?? ''), 0, 50);
         $password = $_POST['password'] ?? '';
-        $role = in_array($_POST['role'] ?? 'seller', ['admin', 'seller'], true) ? $_POST['role'] : 'seller';
-        if ($name !== '' && $this->usernameOk($username) && $password !== '' && ! User::where('username', $username)->exists()) {
+        $phone = substr(trim($_POST['phone'] ?? ''), 0, 20);
+        $role = in_array($_POST['role'] ?? 'seller', ['admin', 'seller', 'buyer'], true) ? $_POST['role'] : 'seller';
+        if ($name !== '' && $this->usernameOk($username) && $this->phoneOk($phone) && $password !== '' && ! User::where('username', $username)->exists()) {
             User::create([
                 'name' => $name,
                 'username' => $username,
                 'password' => password_hash($password, PASSWORD_DEFAULT),
                 'role' => $role,
+                'phone' => $phone !== '' ? $phone : null,
             ]);
             $this->toast('Pengguna berhasil ditambahkan.');
         } else {
             $this->toast('Gagal menambahkan. Username sudah terdaftar atau data tidak valid.', 'danger');
         }
+        header('Location: '.app_url('admin/users'));
+    }
+
+    public function updateUser($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $u = User::find((int) $id);
+        if ($u) {
+            $name = substr(trim($_POST['name'] ?? $u->name), 0, 100);
+            $username = substr(trim($_POST['username'] ?? $u->username), 0, 50);
+            $phone = substr(trim($_POST['phone'] ?? ''), 0, 20);
+            $data = ['name' => $name !== '' ? $name : $u->name];
+            if ($this->phoneOk($phone)) {
+                $data['phone'] = $phone !== '' ? $phone : null;
+            }
+            if ($this->usernameOk($username) && ! User::where('username', $username)->where('id', '!=', $u->id)->exists()) {
+                $data['username'] = $username;
+            }
+            $role = $_POST['role'] ?? $u->role;
+            if (in_array($role, ['admin', 'seller', 'buyer'], true)) {
+                // Admin tidak bisa menurunkan perannya sendiri lewat form ini.
+                $data['role'] = ((int) $_SESSION['user'] === (int) $u->id) ? $u->role : $role;
+            }
+            if (trim($_POST['password'] ?? '') !== '') {
+                $data['password'] = password_hash($_POST['password'], PASSWORD_DEFAULT);
+            }
+            $u->update($data);
+            $this->toast('Pengguna berhasil diubah.');
+        }
+        header('Location: '.app_url('admin/users'));
+    }
+
+    public function delUser($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $u = User::find((int) $id);
+        if (! $u) {
+            header('Location: '.app_url('admin/users'));
+
+            return;
+        }
+        if ((int) $_SESSION['user'] === (int) $u->id) {
+            $this->toast('Kamu tidak bisa menghapus akunmu sendiri.', 'danger');
+            header('Location: '.app_url('admin/users'));
+
+            return;
+        }
+        if ($u->role === 'seller') {
+            $this->deleteWithStore($u);
+        } else {
+            $u->delete();
+        }
+        $this->toast('Pengguna berhasil dihapus.');
         header('Location: '.app_url('admin/users'));
     }
 
@@ -335,7 +418,7 @@ class AdminController extends Controller
             $storeMap[$s->id] = $s->name;
         }
         foreach ($rows as $p) {
-            $p->store_name = $storeMap[$p->store_id] ?? 'Stan '.$p->store_id;
+            $p->store_name = $storeMap[$p->store_id] ?? 'Toko '.$p->store_id;
         }
         $this->adminView('admin/products', 'products', [
             'title' => 'Moderasi Produk',
@@ -355,7 +438,7 @@ class AdminController extends Controller
         if ($storeId > 0 && $name !== '' && Store::where('id', $storeId)->exists()) {
             Product::create([
                 'store_id' => $storeId,
-                'category_id' => $_POST['category_id'] !== '' ? (int) $_POST['category_id'] : null,
+                'category_id' => ($_POST['category_id'] ?? '') !== '' && Category::find((int) $_POST['category_id']) ? (int) $_POST['category_id'] : null,
                 'name' => $name,
                 'description' => substr(trim($_POST['description'] ?? ''), 0, 500),
                 'price' => max(0, (int) ($_POST['price'] ?? 0)),
@@ -365,7 +448,7 @@ class AdminController extends Controller
             ]);
             $this->toast('Produk berhasil ditambahkan.');
         } else {
-            $this->toast('Gagal menambahkan. Stan atau nama produk tidak valid.', 'danger');
+            $this->toast('Gagal menambahkan. Toko atau nama produk tidak valid.', 'danger');
         }
         header('Location: '.app_url('admin/products'));
     }
@@ -389,6 +472,55 @@ class AdminController extends Controller
         header('Location: '.app_url('admin/products'));
     }
 
+    public function updateProduct($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $p = Product::find((int) $id);
+        if ($p) {
+            $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
+            if ($uploadError) {
+                $this->toast($this->uploadErrorMessage($uploadError), 'danger');
+                header('Location: '.app_url('admin/products'));
+
+                return;
+            }
+            $name = substr(trim($_POST['name'] ?? $p->name), 0, 100);
+            $storeId = (int) ($_POST['store_id'] ?? $p->store_id);
+            $url = substr(trim($_POST['image'] ?? ''), 0, 255);
+            $newImage = $image ?? ($url !== '' ? $url : $p->image);
+            if ($image && $newImage !== $p->image) {
+                $this->removeLocalImage($p->image);
+            }
+            $p->update([
+                'store_id' => Store::find($storeId) ? $storeId : $p->store_id,
+                'category_id' => ($_POST['category_id'] ?? '') !== '' && Category::find((int) ($_POST['category_id'] ?? 0)) ? (int) $_POST['category_id'] : null,
+                'name' => $name !== '' ? $name : $p->name,
+                'description' => substr(trim($_POST['description'] ?? $p->description), 0, 500),
+                'price' => max(0, (int) ($_POST['price'] ?? $p->price)),
+                'stock' => max(0, (int) ($_POST['stock'] ?? $p->stock)),
+                'image' => $newImage,
+            ]);
+            $this->toast('Produk berhasil diubah.');
+        }
+        header('Location: '.app_url('admin/products'));
+    }
+
+    public function deleteProduct($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $p = Product::find((int) $id);
+        if ($p) {
+            $this->removeLocalImage($p->image);
+            $p->delete();
+            $this->toast('Produk berhasil dihapus.');
+        }
+        header('Location: '.app_url('admin/products'));
+    }
+
     public function orders()
     {
         if (! $this->admin()) {
@@ -396,7 +528,7 @@ class AdminController extends Controller
         }
         $status = $_GET['status'] ?? '';
         $query = Order::orderBy('id', 'desc')->limit(200);
-        if (in_array($status, ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'], true)) {
+        if (in_array($status, ['Menunggu', 'Diproses', 'Siap Diambil', 'Dikirim', 'Selesai', 'Dibatalkan'], true)) {
             $query->where('status', $status);
         }
         $rows = $query->get();
@@ -405,8 +537,79 @@ class AdminController extends Controller
             $storeMap[$s->id] = $s->name;
         }
         foreach ($rows as $o) {
-            $o->store_name = $storeMap[$o->store_id] ?? 'Stan '.$o->store_id;
+            $o->store_name = $storeMap[$o->store_id] ?? 'Toko '.$o->store_id;
         }
         $this->adminView('admin/orders', 'orders', ['title' => 'Semua Pesanan', 'orders' => $rows, 'status' => $status]);
+    }
+
+    public function orderDetail($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $o = Order::with('items.product')->find((int) $id);
+        if (! $o) {
+            header('Location: '.app_url('admin/orders'));
+
+            return;
+        }
+        $o->store_name = ($s = Store::find($o->store_id)) ? $s->name : 'Toko '.$o->store_id;
+        $this->adminView('admin/order_detail', 'orders', ['title' => 'Detail Pesanan '.$o->pickup_code, 'o' => $o]);
+    }
+
+    public function orderStatus($id, $to)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $o = Order::find((int) $id);
+        $to = urldecode($to);
+        if ($o && $o->transitionTo($to)) {
+            $this->toast('Status pesanan diubah menjadi '.$to.'.');
+        } else {
+            $this->toast('Transisi status tidak valid untuk pesanan ini.', 'danger');
+        }
+        header('Location: '.app_url(strpos($_SERVER['HTTP_REFERER'] ?? '', '/orderDetail/') !== false ? 'admin/orderDetail/'.$id : 'admin/orders'));
+    }
+
+    public function orderPaid($id)
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $o = Order::find((int) $id);
+        if ($o && $o->markPaid()) {
+            $this->toast('Pesanan ditandai lunas.');
+        } else {
+            $this->toast('Pesanan tidak bisa ditandai lunas.', 'danger');
+        }
+        header('Location: '.app_url(strpos($_SERVER['HTTP_REFERER'] ?? '', '/orderDetail/') !== false ? 'admin/orderDetail/'.$id : 'admin/orders'));
+    }
+
+    public function reports()
+    {
+        if (! $this->admin()) {
+            return;
+        }
+        $rate = 5;
+        $rows = [];
+        $gtotal = $gfee = 0.0;
+        foreach (Store::orderBy('name')->get() as $s) {
+            $q = Order::where('store_id', $s->id)->where('status', '!=', 'Dibatalkan');
+            $total = (float) (clone $q)->sum('total');
+            $count = (clone $q)->count();
+            $fee = round($total * $rate / 100, 2);
+            $rows[] = (object) ['store' => $s, 'count' => $count, 'total' => $total, 'fee' => $fee, 'net' => $total - $fee];
+            $gtotal += $total;
+            $gfee += $fee;
+        }
+        $this->adminView('admin/reports', 'reports', [
+            'title' => 'Laporan Penjualan',
+            'rate' => $rate,
+            'rows' => $rows,
+            'gtotal' => $gtotal,
+            'gfee' => $gfee,
+            'gnet' => $gtotal - $gfee,
+        ]);
     }
 }

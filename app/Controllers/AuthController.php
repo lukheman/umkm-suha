@@ -23,7 +23,7 @@ class AuthController extends Controller
     public function register()
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            // Expo: pendaftaran hanya untuk penjual. Pembeli memesan tanpa akun.
+            // Pendaftaran hanya untuk penjual/UMKM. Pembeli memesan tanpa akun.
             $username = substr(trim($_POST['username'] ?? ''), 0, 50);
             $phone = substr(trim($_POST['phone'] ?? ''), 0, 20);
             if ($username !== '' && preg_match('/^[A-Za-z0-9_.-]+$/', $username) && ($phone === '' || preg_match('/^[+0-9][0-9 \-]{7,17}$/', $phone)) && ! User::where('username', $username)->exists()) {

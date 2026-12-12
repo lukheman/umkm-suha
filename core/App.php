@@ -21,6 +21,7 @@ class App
         $aliases = [
             'login' => ['AuthController', 'login'],
             'logout' => ['AuthController', 'logout'],
+            'register' => ['AuthController', 'register'],
         ];
         if (isset($url[0]) && isset($aliases[$url[0]])) {
             [$aliasController, $aliasMethod] = $aliases[$url[0]];

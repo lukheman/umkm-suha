@@ -8,7 +8,7 @@ class OrderItem extends Model
 {
     protected $table = 'order_items';
 
-    protected $fillable = ['order_id', 'product_id', 'quantity', 'price', 'variant'];
+    protected $fillable = ['order_id', 'product_id', 'quantity', 'price'];
 
     public function product()
     {

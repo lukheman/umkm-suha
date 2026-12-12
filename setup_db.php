@@ -12,7 +12,8 @@ $dotenv->safeLoad();
 
 $config = require __DIR__.'/config/config.php';
 try {
-    $pdo = new PDO("mysql:host={$config['host']}", $config['user'], $config['pass']);
+    $port = $config['port'] ?? 3306;
+    $pdo = new PDO("mysql:host={$config['host']};port={$port}", $config['user'], $config['pass']);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$config['dbname']}` CHARACTER SET utf8 COLLATE utf8_unicode_ci");
     echo "Database `{$config['dbname']}` created or checked successfully.\n";

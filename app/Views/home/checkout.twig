@@ -2,7 +2,7 @@
 {% block content %}
   <div class="gf-container" style="max-width:760px">
     <div class="d-flex justify-content-between align-items-center">
-      <h1 class="gf-h2 mb-0">Checkout — Ambil di Stan</h1>
+      <h1 class="gf-h2 mb-0">Checkout</h1>
       <a href="/home/cart" class="btn btn-sm btn-secondary"><i class="bi bi-arrow-left"></i> Keranjang</a>
     </div>
     {% if error %}
@@ -17,40 +17,80 @@
         </div>
         <h3>Keranjang masih kosong</h3>
         <p class="text-secondary">
-          Pilih menu lalu tekan <strong>Tambah</strong>.
-        </p><a href="/" class="btn btn-primary">Lihat menu</a>
+          Pilih produk lalu tekan <strong>Tambah</strong>.
+        </p><a href="/" class="btn btn-primary">Lihat produk</a>
       </div>
     {% else %}
-      {% for g in groups %}
-        <div class="card p-3 mb-3">
-          <div class="d-flex justify-content-between align-items-center">
-            <strong><i class="bi bi-shop"></i> {{ g.store ? g.store.name : 'Stan' }}</strong>
-            <span class="badge bg-secondary">
-              Stan {{ g.store and g.store.booth_number ? g.store.booth_number : '—' }}
-            </span>
-          </div>
-          {% for p in g.items %}
-            <div class="d-flex gap-2 py-2 border-bottom align-items-center">
-              {% if p.image %}
-                <img
-                  src="{{ p.image|e }}"
-                  alt="{{ p.name|e }}"
-                  style="width:48px;height:48px;object-fit:cover;border-radius:10px;flex:0 0 auto"
-                />
+      <form method="post">
+        <input type="hidden" name="step" value="confirm" />
+        <input type="hidden" name="store_id" value="{{ scoped|default(0) }}" />
+        {% for g in groups %}
+          <div class="card p-3 mb-3 reveal">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong><i class="bi bi-shop"></i> {{ g.store ? g.store.name : 'Toko' }}</strong>
+              {% if g.store and g.store.address %}
+                <span class="badge bg-secondary"><i class="bi bi-geo-alt"></i> {{ g.store.address|e }}</span>
               {% endif %}
-              <span class="flex-fill">{{ p.qty }}× {{ p.name }}</span>
-              <strong>Rp {{ p.subtotal|number_format(0, ',', '.') }}</strong>
             </div>
-          {% endfor %}
-          <div class="d-flex justify-content-between pt-2">
-            <span class="text-secondary">Subtotal stan</span><strong>Rp {{ g.subtotal|number_format(0, ',', '.') }}</strong>
+            {% for p in g.items %}
+              <div class="d-flex gap-2 py-2 border-bottom align-items-center">
+                {% if p.image %}
+                  <img
+                    src="{{ p.image|e }}"
+                    alt="{{ p.name|e }}"
+                    style="width:48px;height:48px;object-fit:cover;border-radius:10px;flex:0 0 auto"
+                  />
+                {% endif %}
+                <span class="flex-fill">{{ p.qty }}× {{ p.name }}</span>
+                <strong>Rp {{ p.subtotal|number_format(0, ',', '.') }}</strong>
+              </div>
+            {% endfor %}
+            <div class="d-flex justify-content-between pt-2">
+              <span class="text-secondary">Subtotal toko</span><strong>Rp {{ g.subtotal|number_format(0, ',', '.') }}</strong>
+            </div>
+            <div class="mt-3 pt-3" style="border-top:1px solid var(--line)">
+              <div class="fw-bold mb-2"><i class="bi bi-bag"></i> Cara terima pesanan</div>
+              {% if g.store and g.store.delivery_fee is not null %}
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input js-fulfill"
+                    type="radio"
+                    name="fulfillment_{{ g.store_id }}"
+                    value="pickup"
+                    id="pickup{{ g.store_id }}"
+                    data-store="{{ g.store_id }}"
+                    data-fee="0"
+                    {{ (fulfillments[g.store_id]|default('pickup')) != 'delivery' ? 'checked' : '' }}
+                  /><label class="form-check-label" for="pickup{{ g.store_id }}">
+                    <strong>Ambil di toko</strong> — datang langsung ke {{ g.store ? g.store.name|e : 'toko' }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input js-fulfill"
+                    type="radio"
+                    name="fulfillment_{{ g.store_id }}"
+                    value="delivery"
+                    id="delivery{{ g.store_id }}"
+                    data-store="{{ g.store_id }}"
+                    data-fee="{{ g.store.delivery_fee }}"
+                    {{ (fulfillments[g.store_id]|default('pickup')) == 'delivery' ? 'checked' : '' }}
+                  /><label class="form-check-label" for="delivery{{ g.store_id }}">
+                    <strong>Diantar</strong> — ongkir{% if g.store.delivery_fee == 0 %}
+                      <span class="badge bg-success">Gratis</span>
+                    {% else %}
+                      Rp {{ g.store.delivery_fee|number_format(0, ',', '.') }}
+                    {% endif %}
+                  </label>
+                </div>
+              {% else %}
+                <input type="hidden" name="fulfillment_{{ g.store_id }}" value="pickup" />
+                <span class="text-secondary"><i class="bi bi-shop"></i> Toko ini hanya melayani <strong>ambil di toko</strong>.</span>
+              {% endif %}
+            </div>
           </div>
-        </div>
-      {% endfor %}
-      <div class="card p-4">
-        <form method="post">
-          <input type="hidden" name="step" value="confirm" />
-          <input type="hidden" name="store_id" value="{{ scoped|default(0) }}" />
+        {% endfor %}
+        <div class="card p-4">
           <label class="form-label">Nama pemesan *</label>
           <input
             class="form-control mb-3"
@@ -58,15 +98,21 @@
             maxlength="100"
             required
             value="{{ old.name|e }}"
-            placeholder="Nama yang dipanggil di stan"
+            placeholder="Nama untuk dihubungi toko"
           />
-          <label class="form-label">No. WA (opsional)</label>
+          <label class="form-label">No. WA <small class="text-secondary">(wajib bila ada pesanan diantar)</small></label>
           <input
             class="form-control mb-3"
             name="phone"
             value="{{ old.phone|e }}"
             placeholder="081234567890 — untuk dihubungi penjual"
           />
+          <div id="addrWrap" class="mb-3">
+            <label class="form-label">Alamat antar <small class="text-secondary">(isi bila ada pesanan diantar: jalan, nomor rumah, patokan)</small></label>
+            <textarea class="form-control" id="deliveryAddress" name="address" maxlength="255" placeholder="cth: Jl. Merdeka No. 12, dekat masjid">
+              {{- old.address|e -}}
+            </textarea>
+          </div>
           <label class="form-label">Pembayaran *</label>
           <div class="form-check mb-2">
             <input
@@ -75,9 +121,9 @@
               name="payment"
               value="QRIS"
               id="payQ"
-              {{ old.payment != 'Tunai di stan' ? 'checked' : '' }}
+              {{ (old.payment == 'Tunai' or old.payment == 'Tunai di stan') ? '' : 'checked' }}
             /><label class="form-check-label" for="payQ">
-              <strong>QRIS</strong> — scan QR di stan, penjual verifikasi
+              <strong>QRIS</strong> — scan QR toko, penjual verifikasi
             </label>
           </div>
           <div class="form-check mb-3">
@@ -85,14 +131,14 @@
               class="form-check-input"
               type="radio"
               name="payment"
-              value="Tunai di stan"
+              value="Tunai"
               id="payT"
-              {{ old.payment == 'Tunai di stan' ? 'checked' : '' }}
-            /><label class="form-check-label" for="payT"><strong>Tunai di stan</strong> — bayar saat ambil</label>
+              {{ (old.payment == 'Tunai' or old.payment == 'Tunai di stan') ? 'checked' : '' }}
+            /><label class="form-check-label" for="payT"><strong>Tunai</strong> — bayar saat ambil / pesanan diantar</label>
           </div>
           {% for g in groups %}
             {% if g.store and g.store.qris_image %}
-              <div class="js-qris-box card p-3 mb-3 text-center" style="background:#fafafa">
+              <div class="js-qris-box card p-3 mb-3 text-center" style="background:var(--line-soft)">
                 <strong>Scan QRIS {{ g.store.name|e }}</strong>
                 <div class="my-2">
                   <img
@@ -101,32 +147,54 @@
                     style="max-width:260px;width:100%;border-radius:12px"
                   />
                 </div>
-                <small class="text-secondary">Bayar dulu, lalu buat pesanan. Penjual verifikasi di stan.</small>
+                <small class="text-secondary">Bayar dulu, lalu buat pesanan. Penjual verifikasi.</small>
               </div>
             {% elseif g.store %}
               <div class="js-qris-box alert alert-warning">
                 <i class="bi bi-exclamation-triangle"></i>
-                Stan <strong>{{ g.store.name|e }}</strong> belum memasang QRIS — siapkan
-                <strong>Tunai</strong> atau scan langsung di stan.
+                Toko <strong>{{ g.store.name|e }}</strong> belum memasang QRIS — siapkan
+                <strong>Tunai</strong> atau scan langsung di toko.
               </div>
             {% endif %}
           {% endfor %}
-          <script>
-            function syncQris(){var c=document.querySelector('input[name="payment"]:checked'); var
-            show=c&&c.value==='QRIS'; document.querySelectorAll('.js-qris-box').forEach(function(b){b.hidden=!show;});}
-            document.querySelectorAll('input[name="payment"]').forEach(function(r){r.addEventListener('change',syncQris);});
-            document.addEventListener('DOMContentLoaded',syncQris);syncQris();
-          </script>
           <label class="form-label">Catatan (opsional)</label>
           <textarea class="form-control mb-3" name="note" placeholder="Contoh: es sedikit, sambal pisah">
-            {{ old.note|e }}
+            {{- old.note|e -}}
           </textarea>
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span>Total bayar</span><h2 class="price mb-0">Rp {{ grand|number_format(0, ',', '.') }}</h2>
+          <div id="summaryBox" data-base="{{ grand - ship }}">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-secondary">Subtotal produk</span><span>Rp {{ (grand - ship)|number_format(0, ',', '.') }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-secondary">Ongkir antar</span><strong id="shipTotal">Rp {{ ship|number_format(0, ',', '.') }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3 pt-2" style="border-top:1px solid var(--line)">
+              <span>Total bayar</span><h2 class="price mb-0" id="grandTotal">Rp {{ grand|number_format(0, ',', '.') }}</h2>
+            </div>
           </div>
-          <button class="btn btn-primary w-100">Buat Pesanan — Ambil di Stan</button>
-        </form>
-      </div>
+          <button class="btn btn-primary w-100">Buat Pesanan</button>
+        </div>
+      </form>
+      <script>
+        function syncQris(){var c=document.querySelector('input[name="payment"]:checked'); var
+        show=c&&c.value==='QRIS'; document.querySelectorAll('.js-qris-box').forEach(function(b){b.hidden=!show;});}
+        document.querySelectorAll('input[name="payment"]').forEach(function(r){r.addEventListener('change',syncQris);});
+        document.addEventListener('DOMContentLoaded',syncQris);syncQris();
+        function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
+        function syncFulfill(){
+          var box=document.getElementById('summaryBox'); if(!box){return;}
+          var base=parseInt(box.dataset.base,10)||0, ship=0, any=false;
+          document.querySelectorAll('.js-fulfill:checked').forEach(function(r){
+            if(r.value==='delivery'){ship+=parseInt(r.dataset.fee,10)||0;any=true;}
+          });
+          var st=document.getElementById('shipTotal'),gt=document.getElementById('grandTotal');
+          if(st){st.textContent=rp(ship);}
+          if(gt){gt.textContent=rp(base+ship);}
+          var addr=document.getElementById('deliveryAddress'); if(addr){addr.required=any;}
+        }
+        document.querySelectorAll('.js-fulfill').forEach(function(r){r.addEventListener('change',syncFulfill);});
+        document.addEventListener('DOMContentLoaded',syncFulfill);syncFulfill();
+      </script>
     {% endif %}
   </div>
 {% endblock %}

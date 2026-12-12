@@ -12,15 +12,16 @@
       <i class="bi bi-plus-lg"></i> Tambah
     </button>
   </div>
-  <div class="card p-3 datatable-card">
+  <div class="card p-3 datatable-card reveal">
     <table class="table table-hover align-middle mb-0 datatable w-100">
       <thead>
         <tr>
           <th>Produk</th>
-          <th>Stan</th>
+          <th>Toko</th>
           <th>Harga</th>
           <th>Stok</th>
           <th>Status</th>
+          <th class="no-sort">Aksi</th>
         </tr>
       </thead>
       <tbody>
@@ -51,10 +52,28 @@
                 </label>
               </div>
             </td>
+            <td>
+              <div class="table-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-warning"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editModal{{ p.id }}"
+                >
+                  <i class="bi bi-pencil"></i> Ubah
+                </button><a
+                  class="btn btn-sm btn-danger"
+                  href="/admin/deleteProduct/{{ p.id }}"
+                  onclick="return confirm('Hapus produk ini?')"
+                >
+                  <i class="bi bi-trash"></i> Hapus
+                </a>
+              </div>
+            </td>
           </tr>
         {% else %}
           <tr>
-            <td colspan="5" class="text-secondary">Belum ada produk.</td>
+            <td colspan="6" class="text-secondary">Belum ada produk.</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -72,10 +91,10 @@
         <form method="post" action="/admin/storeProduct">
           <div class="modal-body row g-2">
             <div class="col-md-6">
-              <label class="form-label">Stan *</label>
+              <label class="form-label">Toko *</label>
               <select class="form-select" name="store_id" required>
                 <option value="">
-                  — Pilih stan —
+                  — Pilih toko —
                 </option>
                 {% for s in stores %}
                   <option value="{{ s.id }}">
@@ -126,6 +145,99 @@
       </div>
     </div>
   </div>
+
+  {# Modal Ubah per produk #}
+  {% for p in products %}
+    <div
+      class="modal fade"
+      id="editModal{{ p.id }}"
+      tabindex="-1"
+      aria-labelledby="editModalLabel{{ p.id }}"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editModalLabel{{ p.id }}">Ubah Produk #{{ p.id }}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form method="post" action="/admin/updateProduct/{{ p.id }}" enctype="multipart/form-data">
+            <div class="modal-body row g-2">
+              <div class="col-md-6">
+                <label class="form-label">Toko *</label>
+                <select class="form-select" name="store_id" required>
+                  {% for s in stores %}
+                    <option value="{{ s.id }}" {{ p.store_id == s.id ? 'selected' : '' }}>
+                      {{ s.name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Kategori</label>
+                <select class="form-select" name="category_id">
+                  <option value="">
+                    — Tanpa kategori —
+                  </option>
+                  {% for c in categories %}
+                    <option value="{{ c.id }}" {{ p.category_id == c.id ? 'selected' : '' }}>
+                      {{ c.name }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Nama produk *</label>
+                <input class="form-control" name="name" maxlength="100" value="{{ p.name|e }}" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Deskripsi</label>
+                <textarea class="form-control" name="description" maxlength="500">{{ p.description|e }}</textarea>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Harga (Rp) *</label>
+                <input class="form-control" type="number" min="0" name="price" value="{{ p.price }}" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Stok *</label>
+                <input class="form-control" type="number" min="0" name="stock" value="{{ p.stock }}" required />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Foto saat ini</label>
+                {% if p.image %}
+                  <div class="mb-2">
+                    <img
+                      src="{{ p.image }}"
+                      alt=""
+                      style="width:96px;height:96px;object-fit:cover;border-radius:12px"
+                    />
+                  </div>
+                {% endif %}
+                <label class="form-label">Ganti foto <small class="text-secondary">(kosongkan bila tidak diganti)</small></label>
+                <input
+                  class="form-control"
+                  type="file"
+                  name="photo"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                />
+                <input
+                  class="form-control mt-2"
+                  name="image"
+                  value="{{ p.image|e }}"
+                  maxlength="255"
+                  placeholder="atau tempel URL foto"
+                />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Simpan</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
   <script>
     document.querySelectorAll('.js-status-toggle').forEach(function(sw){ sw.addEventListener('change',function(){ var
     want=sw.checked, label=document.getElementById(sw.dataset.label); if(typeof

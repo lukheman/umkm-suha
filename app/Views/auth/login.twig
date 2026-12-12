@@ -4,29 +4,29 @@
     .login-page{min-height:calc(100vh - 72px);display:flex;align-items:center;padding:40px
     16px;background:linear-gradient(135deg,#fff 0%,#fff9ef 100%)} .login-shell{width:min(100%,1040px);margin:0
     auto;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid
-    #f0e8df;border-radius:24px;background:#fff;box-shadow:0 18px 50px rgba(122,16,32,.12)}
+    var(--line);border-radius:24px;background:var(--surface);box-shadow:0 18px 50px rgba(12,59,42,.12)}
     .login-intro{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;padding:48px;background:var(--secondary);color:#fff;overflow:hidden}
-    .login-intro::before,.login-intro::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:rgba(255,196,28,.18)}
+    .login-intro::before,.login-intro::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:rgba(242,179,61,.18)}
     .login-intro::before{width:260px;height:260px;right:-100px;top:-80px}.login-intro::after{width:220px;height:220px;left:-120px;bottom:-100px}
     .login-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;font-weight:800;font-size:21px}.login-brand
-    img{height:48px;width:auto;background:#fff;border-radius:12px;padding:4px} .login-kicker{margin:52px 0
-    12px;color:#ffc41c;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.login-intro
+    img{height:48px;width:auto;background:var(--surface);border-radius:12px;padding:4px} .login-kicker{margin:52px 0
+    12px;color:#F2B33D;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.login-intro
     h1{max-width:360px;margin:0;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-1.5px}.login-intro
     p{max-width:360px;margin:18px 0 0;color:rgba(255,255,255,.8);line-height:1.7}
     .login-features{display:grid;gap:14px;margin-top:40px}.login-feature{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}.login-feature
-    i{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,196,28,.18);color:#ffc41c;font-size:17px}
+    i{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(242,179,61,.18);color:#F2B33D;font-size:17px}
     .login-form-panel{padding:48px;display:flex;align-items:center}.login-form-wrap{width:100%;max-width:390px;margin:auto}.login-eyebrow{margin:0
     0
     8px;color:var(--secondary);font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.login-form-wrap
     h2{margin:0;font-size:32px;letter-spacing:-.8px}.login-subtitle{margin:10px 0
     28px;color:var(--muted);line-height:1.6}.login-alert{display:flex;gap:10px;align-items:flex-start;border:0;border-radius:12px;margin-bottom:20px;padding:12px
     14px;font-size:14px}.login-field{margin-bottom:18px}.login-field
-    label{display:block;margin-bottom:7px;color:#2b1115;font-size:14px;font-weight:700}.login-input-wrap{position:relative}.login-input-wrap
+    label{display:block;margin-bottom:7px;color:#16261E;font-size:14px;font-weight:700}.login-input-wrap{position:relative}.login-input-wrap
     .form-control{padding-right:48px}.login-input-wrap .form-control:focus{border-color:var(--primary);box-shadow:0 0 0
     3px
-    rgba(226,84,58,.14)}.login-password-toggle{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#777}.login-password-toggle:hover{background:#fff4e6;color:var(--secondary)}.login-submit{width:100%;margin-top:4px;box-shadow:0
-    8px 18px rgba(226,84,58,.2)}.login-register{margin:24px 0 0;padding-top:20px;border-top:1px solid
-    #f0f0f0;text-align:center;color:var(--muted);font-size:14px}.login-register
+    rgba(17,122,67,.14)}.login-password-toggle{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#777}.login-password-toggle:hover{background:var(--surface)4e6;color:var(--secondary)}.login-submit{width:100%;margin-top:4px;box-shadow:0
+    8px 18px rgba(17,122,67,.2)}.login-register{margin:24px 0 0;padding-top:20px;border-top:1px solid
+    var(--line-soft);text-align:center;color:var(--muted);font-size:14px}.login-register
     a{color:var(--secondary);font-weight:800;text-decoration:none}.login-register a:hover{text-decoration:underline}
     @media(max-width:767px){.login-page{min-height:auto;padding:24px 12px
     40px}.login-shell{grid-template-columns:1fr;border-radius:20px}.login-intro{padding:28px 24px}.login-brand
@@ -37,23 +37,23 @@
   </style>
 
   <main class="login-page">
-    <div class="login-shell">
+    <div class="login-shell reveal">
       <section class="login-intro" aria-label="Informasi akun">
         <a class="login-brand" href="/">
-          <img src="/logo/logo-ladusing.png" alt="Logo Ladusing" />
-          <span>KewirausahaanDigital FTI</span>
+          <span class="gf-logo-mark"><i class="bi bi-shop-window"></i></span>
+          <span>UMKM Lokal</span>
         </a>
         <div>
           <p class="login-kicker">
-            Portal pengelola stan
+            Portal penjual UMKM
           </p>
-          <h1>Kelola stan. Layani pesanan.</h1>
+          <h1>Kelola toko. Layani pesanan.</h1>
           <p>
-            Masuk untuk mengatur menu, memantau pesanan, dan membantu pengunjung expo mendapat makanan lebih cepat.
+            Masuk untuk mengatur produk, memantau pesanan ambil &amp; antar, dan mengembangkan usahamu.
           </p>
           <div class="login-features">
             <div class="login-feature">
-              <i class="bi bi-shop"></i><span>Kelola menu stan</span>
+              <i class="bi bi-shop"></i><span>Kelola produk toko</span>
             </div>
             <div class="login-feature">
               <i class="bi bi-receipt"></i><span>Proses pesanan</span>

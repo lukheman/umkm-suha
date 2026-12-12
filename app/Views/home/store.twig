@@ -7,7 +7,7 @@
         <li class="breadcrumb-item active" aria-current="page">{{ store.name|e }}</li>
       </ol>
     </nav>
-    <div class="card p-4 mb-4">
+    <div class="card p-4 mb-4 reveal">
       <div class="row g-3 align-items-center">
         <div class="col-md-4 text-center">
           {% if store.photo %}
@@ -19,7 +19,7 @@
               decoding="async"
             />
           {% else %}
-            <div style="font-size:64px;color:#999">
+            <div style="font-size:64px;color:var(--muted)">
               <i class="bi bi-shop"></i>
             </div>
           {% endif %}
@@ -29,14 +29,26 @@
           {% if store.description %}
             <p class="text-secondary">{{ store.description|e }}</p>
           {% endif %}
-          <div>
-            <span class="badge bg-secondary">Stan {{ store.booth_number|default('—') }}</span>
-            <span class="badge bg-success">{{ products|length }} menu</span>
+          <div class="d-flex flex-wrap gap-2">
+            {% if store.address %}
+              <span class="badge bg-secondary"><i class="bi bi-geo-alt"></i> {{ store.address|e }}</span>
+            {% endif %}
+            {% if store.opening_hours %}
+              <span class="badge bg-secondary"><i class="bi bi-clock"></i> {{ store.opening_hours|e }}</span>
+            {% endif %}
+            {% if store.delivery_fee is not null %}
+              <span class="badge bg-success">
+                <i class="bi bi-bicycle"></i> Antar lokal {% if store.delivery_fee == 0 %}gratis{% else %}Rp {{ store.delivery_fee|number_format(0, ',', '.') }}{% endif %}
+              </span>
+            {% else %}
+              <span class="badge bg-light text-dark border"><i class="bi bi-shop"></i> Ambil di toko</span>
+            {% endif %}
+            <span class="badge bg-success">{{ products|length }} produk</span>
           </div>
         </div>
       </div>
       {% if store.qris_image %}
-        <div class="text-center mt-3 pt-3" style="border-top:1px solid #f0f0f0">
+        <div class="text-center mt-3 pt-3" style="border-top:1px solid var(--line)">
           <strong>QRIS {{ store.name|e }}</strong>
           <div class="my-2">
             <img
@@ -50,12 +62,12 @@
         </div>
       {% endif %}
     </div>
-    <h2 class="gf-h2">Menu {{ store.name|e }}</h2>
+    <h2 class="gf-h2 reveal">Produk {{ store.name|e }}</h2>
     <div class="gf-grid">
       {% for p in products %}
-        <div class="gf-card">
+        <div class="gf-card reveal" style="--d:{{ loop.index0 < 7 ? loop.index0 * 45 : 315 }}ms">
           <div class="gf-card-imgwrap">
-            <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" />
+            <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" data-parallax="0.045" data-scale="1.25" />
             {% if p.stock <= 0 %}
               <div class="gf-sold">
                 <i class="bi bi-x-circle"></i> Habis
@@ -63,7 +75,7 @@
             {% endif %}
           </div>
           <div class="gf-card-body">
-            <h3 class="gf-title">{{ p.name }}</h3>
+            <h3 class="gf-title"><a href="/home/product/{{ p.id }}" class="text-decoration-none">{{ p.name }}</a></h3>
             <div class="gf-store">
               {{ p.store_name }}{% if p.category_name %} • {{ p.category_name }}{% endif %}
             </div>
@@ -76,7 +88,7 @@
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px">
               <div>
-                <span style="font-weight:700">Rp {{ p.price|number_format(0, ',', '.') }}</span>
+                <span class="gf-price" style="font-weight:700">Rp {{ p.price|number_format(0, ',', '.') }}</span>
               </div>
               {% if p.stock > 0 %}
                 <div id="cartAct{{ p.id }}" data-pid="{{ p.id }}" data-stock="{{ p.stock }}">
@@ -90,7 +102,7 @@
                         type="button"
                         data-inc="{{ p.id }}"
                         title="Tambah"
-                        {{ q >= (p.stock < 10 ? p.stock : 10) ? 'disabled' : '' }}
+                        {{ q >= (p.stock < 99 ? p.stock : 99) ? 'disabled' : '' }}
                       >
                         +
                       </button>
@@ -114,7 +126,7 @@
           </div>
         </div>
       {% else %}
-        <p class="text-secondary">Stan ini belum memiliki menu aktif.</p>
+        <p class="text-secondary">Toko ini belum memiliki produk aktif.</p>
       {% endfor %}
     </div>
   </div>
@@ -123,7 +135,7 @@
     function cartStock(pid){var el=document.getElementById('cartAct'+pid);
     return el?parseInt(el.dataset.stock,10)||0:0;}
     function miniToast(msg,ok){var t=document.createElement('div');t.textContent=msg;
-    t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:4000;color:#fff;padding:10px 20px;border-radius:9999px;font-size:14px;font-weight:600;background:'+(ok?'#7C9A2E':'#C0262D');
+    t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:4000;color:#fff;padding:10px 20px;border-radius:9999px;font-size:14px;font-weight:600;background:'+(ok?'#117A43':'#B42318');
     document.body.appendChild(t);setTimeout(function(){t.remove();},2500);}
     function rpCart(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
     function syncCartBar(count,total){var bar=document.getElementById('cartBar');
@@ -146,7 +158,7 @@
     +'<button class="gf-step" type="button" data-inc="'+pid+'" title="Tambah"'+(qty>=cap?' disabled':'')+'>+</button></span>';}
     function renderAct(pid){var box=document.getElementById('cartAct'+pid);
     if(!box){return;}
-    var qty=cartState[pid]||0, cap=Math.min(10,cartStock(pid));
+    var qty=cartState[pid]||0, cap=Math.min(99,cartStock(pid));
     box.innerHTML=qty>0?stepperHTML(pid,qty,cap):tambahHTML(pid);}
     function postCart(url,fd,done){fetch(url,{method:'POST',body:fd,
     headers:{'X-Requested-With':'XMLHttpRequest'}}).then(function(r){return r.json();}).then(done).catch(function(){miniToast('Jaringan bermasalah.',false);});}

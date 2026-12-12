@@ -1,0 +1,126 @@
+{% extends 'layout.twig' %}
+{% block content %}
+  <div class="gf-container" style="max-width:760px">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+        <li class="breadcrumb-item"><a href="/home/track?kode={{ o.pickup_code|e }}">Lacak Pesanan</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ o.pickup_code }}</li>
+      </ol>
+    </nav>
+    <h1 class="gf-h2 reveal"><i class="bi bi-receipt"></i> Detail Pesanan</h1>
+
+    <div class="card p-4 mb-3 reveal">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div><small class="text-secondary">Pemesan</small></div>
+          <strong>{{ o.customer_name|e }}</strong>
+          {% if o.buyer_phone %}<div><i class="bi bi-telephone"></i> {{ o.buyer_phone|e }}</div>{% endif %}
+          <div class="mt-2"><small class="text-secondary">Toko</small></div>
+          <div>
+            <i class="bi bi-shop"></i> {{ o.store_name }}
+            {% if store and store.address %}<div class="text-secondary" style="font-size:13px">{{ store.address|e }}</div>{% endif %}
+          </div>
+          <div class="mt-2">
+            {% if o.fulfillment == 'delivery' %}
+              <span class="badge bg-info text-white"><i class="bi bi-bicycle"></i> Diantar</span>
+              {% if o.address %}<div class="mt-1"><i class="bi bi-geo-alt"></i> {{ o.address|e }}</div>{% endif %}
+            {% else %}
+              <span class="badge bg-secondary"><i class="bi bi-shop"></i> Ambil di toko</span>
+            {% endif %}
+          </div>
+          {% if o.note %}<div class="mt-2 text-secondary">Catatan: “{{ o.note|e }}”</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <div><small class="text-secondary">Pembayaran</small></div>
+          <div>
+            {{ o.payment_method }}
+            {% if o.payment_status == 'Lunas' %}
+              <span class="badge bg-success">Lunas</span>
+            {% else %}
+              <span class="badge bg-warning text-white">Belum bayar</span>
+            {% endif %}
+          </div>
+          <div class="mt-2"><small class="text-secondary">Status</small></div>
+          <span class="badge bg-secondary">{{ o.status }}</span>
+          <div class="text-secondary" style="font-size:13px">
+            {% if o.fulfillment == 'delivery' %}
+              Menunggu → Diproses → Dikirim → Selesai
+            {% else %}
+              Menunggu → Diproses → Siap Diambil → Selesai
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3 reveal">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th>Qty</th>
+            <th>Harga</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in o.items %}
+            <tr>
+              <td>{{ item.product ? item.product.name|e : 'Produk dihapus' }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>Rp {{ item.price|number_format(0, ',', '.') }}</td>
+              <td><strong>Rp {{ (item.price * item.quantity)|number_format(0, ',', '.') }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-end pt-2">
+        {% if o.shipping_cost > 0 %}
+          <div class="text-secondary">Produk Rp {{ (o.total - o.shipping_cost)|number_format(0, ',', '.') }} + Ongkir Rp {{ o.shipping_cost|number_format(0, ',', '.') }}</div>
+        {% endif %}
+        <div>Total <strong class="fs-5">Rp {{ o.total|number_format(0, ',', '.') }}</strong></div>
+      </div>
+    </div>
+
+    {% if store and store.qris_image %}
+      <div class="card p-3 mb-3 reveal text-center">
+        <strong><i class="bi bi-qr-code-scan"></i> QRIS {{ store.name|e }}</strong>
+        <div class="my-2">
+          <img
+            src="{{ store.qris_image|e }}"
+            alt="QRIS {{ store.name|e }}"
+            style="max-width:260px;width:100%"
+          />
+        </div>
+        {% if o.payment_method == 'QRIS' and o.payment_status != 'Lunas' %}
+          <div class="text-secondary">
+            Scan QRIS ini untuk membayar <strong>Rp {{ o.total|number_format(0, ',', '.') }}</strong>, lalu penjual
+            akan menandai lunas.
+          </div>
+        {% elseif o.payment_status == 'Lunas' %}
+          <div class="text-secondary">Pembayaran pesanan ini sudah <strong>Lunas</strong>.</div>
+        {% else %}
+          <div class="text-secondary">Metode pesanan ini Tunai — penjual juga menerima QRIS bila kamu ingin membayar non-tunai.</div>
+        {% endif %}
+      </div>
+    {% elseif o.payment_method == 'QRIS' %}
+      <div class="alert alert-info reveal">
+        <i class="bi bi-qr-code-scan"></i> Toko belum memasang foto QRIS di profilnya. Scan QRIS langsung di toko
+        {{ o.store_name }}, penjual akan menandai lunas setelah pembayaran.
+      </div>
+    {% endif %}
+
+    {% if o.fulfillment != 'delivery' %}
+      <div class="alert alert-info reveal">
+        <i class="bi bi-shop"></i> Tunjukkan kode <strong>{{ o.pickup_code }}</strong> + namamu saat mengambil pesanan
+        di toko.
+      </div>
+    {% endif %}
+
+    <a href="/home/track?kode={{ (o.group_code|default(o.pickup_code))|e }}" class="btn btn-secondary w-100 mb-2">
+      <i class="bi bi-arrow-left"></i> Kembali ke Lacak Pesanan
+    </a>
+    <a href="/" class="btn btn-primary w-100">Belanja Lagi</a>
+  </div>
+{% endblock %}

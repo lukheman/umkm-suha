@@ -14,12 +14,14 @@ Dotenv\Dotenv::createImmutable(__DIR__.'/..')->safeLoad();
 require_once __DIR__.'/../core/Database.php';
 Database::init();
 
-User::firstOrCreate(['username' => 'admin'], ['name' => 'Admin Expo', 'password' => password_hash('password123', PASSWORD_DEFAULT), 'role' => 'admin']);
+User::firstOrCreate(['username' => 'admin'], ['name' => 'Admin', 'password' => password_hash('password123', PASSWORD_DEFAULT), 'role' => 'admin']);
 
 $defaultImages = [
     'Makanan Berat' => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&q=60&auto=format&fit=crop',
     'Camilan' => 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=60&auto=format&fit=crop',
     'Minuman' => 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=200&q=60&auto=format&fit=crop',
+    'Fashion & Aksesoris' => 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=200&q=60&auto=format&fit=crop',
+    'Kecantikan' => 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&q=60&auto=format&fit=crop',
 ];
 
 foreach ($defaultImages as $n => $img) {
@@ -28,4 +30,4 @@ foreach ($defaultImages as $n => $img) {
         $c->update(['image' => $img]);
     }
 }
-echo "Seed selesai: akun admin + 3 kategori\n";
+echo "Seed selesai: akun admin + kategori\n";

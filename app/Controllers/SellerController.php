@@ -32,7 +32,7 @@ class SellerController extends Controller
     {
         $data['menu'] = $menu;
         $data['chrome'] = 'seller';
-        $data['panel'] = 'Kelola Stan';
+        $data['panel'] = 'Kelola Toko';
         $data['store'] = $store;
         $data['activeOrders'] = $store ? Order::where('store_id', $store->id)->whereIn('status', ['Menunggu', 'Diproses'])->count() : 0;
         $this->view($tpl, $data);
@@ -64,7 +64,7 @@ class SellerController extends Controller
         }
         $status = $_GET['status'] ?? '';
         $query = Order::with('items.product')->where('store_id', $s->id)->orderBy('id', 'desc')->limit(200);
-        if (in_array($status, ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'], true)) {
+        if (in_array($status, ['Menunggu', 'Diproses', 'Siap Diambil', 'Dikirim', 'Selesai', 'Dibatalkan'], true)) {
             $query->where('status', $status);
         }
         $this->sellerView('seller/orders', 'orders', $s, ['title' => 'Pesanan Masuk', 'orders' => $query->get(), 'status' => $status]);
@@ -86,24 +86,25 @@ class SellerController extends Controller
 
     public function status($id, $to)
     {
-        $allowed = ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'];
         $to = urldecode($to);
         $o = $this->ownOrder($id);
-        if ($o && in_array($to, $allowed, true)) {
-            $o->update(['status' => $to]);
+        if ($o && $o->transitionTo($to)) {
             $this->toast('Status pesanan diubah menjadi '.$to.'.');
+        } else {
+            $this->toast('Transisi status tidak valid untuk pesanan ini.', 'danger');
         }
-        header('Location: '.app_url('seller/orders'));
+        header('Location: '.app_url(strpos($_SERVER['HTTP_REFERER'] ?? '', '/detail/') !== false ? 'seller/detail/'.$id : 'seller/orders'));
     }
 
     public function paid($id)
     {
         $o = $this->ownOrder($id);
-        if ($o) {
-            $o->update(['payment_status' => 'Lunas']);
+        if ($o && $o->markPaid()) {
             $this->toast('Pesanan ditandai lunas.');
+        } else {
+            $this->toast('Pesanan tidak bisa ditandai lunas.', 'danger');
         }
-        header('Location: '.app_url('seller/orders'));
+        header('Location: '.app_url(strpos($_SERVER['HTTP_REFERER'] ?? '', '/detail/') !== false ? 'seller/detail/'.$id : 'seller/orders'));
     }
 
     public function products()
@@ -171,10 +172,15 @@ class SellerController extends Controller
 
             return;
         }
-        $s = Store::firstOrCreate(['user_id' => $u->id], ['name' => trim($_POST['store'] ?? 'Stan '.$u->name), 'approved' => true]);
-        if (isset($_POST['booth']) && $_POST['booth'] !== '') {
-            $s->update(['booth_number' => substr(trim($_POST['booth']), 0, 10)]);
+        $s = Store::firstOrCreate(['user_id' => $u->id], ['name' => trim($_POST['store'] ?? 'Toko '.$u->name) ?: 'Toko '.$u->name, 'approved' => true]);
+        $name = substr(trim($_POST['name'] ?? ''), 0, 100);
+        if ($name === '') {
+            $this->toast('Nama produk wajib diisi.', 'danger');
+            header('Location: '.app_url('seller/create'));
+
+            return;
         }
+        $catId = ($_POST['category'] ?? '') !== '' && Category::find((int) $_POST['category']) ? (int) $_POST['category'] : null;
         $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
         if ($uploadError) {
             header('Location: '.app_url('seller/create?upload='.$uploadError));
@@ -183,8 +189,8 @@ class SellerController extends Controller
         }
         Product::create([
             'store_id' => $s->id,
-            'category_id' => $_POST['category'] ?: null,
-            'name' => substr(trim($_POST['name'] ?? ''), 0, 100),
+            'category_id' => $catId,
+            'name' => $name,
             'description' => substr(trim($_POST['description'] ?? ''), 0, 500),
             'price' => max(0, (int) ($_POST['price'] ?? 0)),
             'stock' => max(0, (int) ($_POST['stock'] ?? 0)),
@@ -231,6 +237,14 @@ class SellerController extends Controller
         $s = Store::where('user_id', $u->id)->first();
         $p = Product::where('id', (int) $id)->where('store_id', $s->id)->first();
         if ($p) {
+            $name = substr(trim($_POST['name'] ?? $p->name), 0, 100);
+            if ($name === '') {
+                $this->toast('Nama produk wajib diisi.', 'danger');
+                header('Location: '.app_url('seller/edit/'.$p->id));
+
+                return;
+            }
+            $catId = ($_POST['category'] ?? '') !== '' && Category::find((int) $_POST['category']) ? (int) $_POST['category'] : null;
             $image = $this->uploadImage($_FILES['photo'] ?? null, $uploadError);
             if ($uploadError) {
                 header('Location: '.app_url('seller/edit/'.$p->id.'?upload='.$uploadError));
@@ -243,8 +257,8 @@ class SellerController extends Controller
                 $this->removeLocalImage($p->image);
             }
             $p->update([
-                'category_id' => $_POST['category'] ?: null,
-                'name' => substr(trim($_POST['name'] ?? $p->name), 0, 100),
+                'category_id' => $catId,
+                'name' => $name,
                 'description' => substr(trim($_POST['description'] ?? ''), 0, 500),
                 'price' => max(0, (int) ($_POST['price'] ?? $p->price)),
                 'stock' => max(0, (int) ($_POST['stock'] ?? $p->stock)),
@@ -314,7 +328,7 @@ class SellerController extends Controller
 
             return;
         }
-        $s = Store::firstOrCreate(['user_id' => $u->id], ['name' => 'Stan '.$u->name, 'approved' => true]);
+        $s = Store::firstOrCreate(['user_id' => $u->id], ['name' => 'Toko '.$u->name, 'approved' => true]);
         $qris = $this->uploadImage($_FILES['qris'] ?? null, $uploadError);
         if ($uploadError) {
             header('Location: '.app_url('seller/store?upload='.$uploadError));
@@ -327,10 +341,13 @@ class SellerController extends Controller
 
             return;
         }
+        $storeName = substr(trim($_POST['name'] ?? ''), 0, 100);
         $data = [
-            'name' => substr(trim($_POST['name'] ?? $s->name), 0, 100),
+            'name' => $storeName !== '' ? $storeName : $s->name,
             'description' => substr(trim($_POST['description'] ?? ''), 0, 500),
-            'booth_number' => substr(trim($_POST['booth'] ?? ''), 0, 10) ?: null,
+            'address' => substr(trim($_POST['address'] ?? ''), 0, 255) ?: null,
+            'opening_hours' => substr(trim($_POST['opening_hours'] ?? ''), 0, 100) ?: null,
+            'delivery_fee' => ! empty($_POST['serves_delivery']) ? max(0, (int) ($_POST['delivery_fee'] ?? 0)) : null,
         ];
         if ($qris) {
             $this->removeLocalImage($s->qris_image);
@@ -343,5 +360,62 @@ class SellerController extends Controller
         $s->update($data);
         $this->toast('Profil toko berhasil disimpan.');
         header('Location: '.app_url('seller/store'));
+    }
+
+    public function detail($id)
+    {
+        [$u,$s] = $this->seller();
+        if (! $u) {
+            return;
+        }
+        $o = $this->ownOrder($id);
+        if (! $o) {
+            header('Location: '.app_url('seller/orders'));
+
+            return;
+        }
+        $o->load('items.product');
+        $this->sellerView('seller/order_detail', 'orders', $s, ['title' => 'Detail Pesanan '.$o->pickup_code, 'o' => $o]);
+    }
+
+    public function profile()
+    {
+        [$u,$s] = $this->seller();
+        if (! $u) {
+            return;
+        }
+        $this->sellerView('seller/profile', 'profile', $s, ['title' => 'Akun Saya', 'u' => $u]);
+    }
+
+    public function updateProfile()
+    {
+        [$u,$s] = [$this->user(), null];
+        if (! $u || $u->role !== 'seller') {
+            header('Location: '.app_url('seller'));
+
+            return;
+        }
+        $name = substr(trim($_POST['name'] ?? $u->name), 0, 100);
+        $username = substr(trim($_POST['username'] ?? $u->username), 0, 50);
+        $phone = substr(trim($_POST['phone'] ?? ''), 0, 20);
+        $data = ['name' => $name !== '' ? $name : $u->name];
+        if ($username !== '' && preg_match('/^[A-Za-z0-9_.-]+$/', $username) && ! User::where('username', $username)->where('id', '!=', $u->id)->exists()) {
+            $data['username'] = $username;
+        }
+        if ($phone === '' || preg_match('/^[+0-9][0-9 \-]{7,17}$/', $phone)) {
+            $data['phone'] = $phone !== '' ? $phone : null;
+        }
+        $password = $_POST['password'] ?? '';
+        if ($password !== '' && strlen($password) >= 6) {
+            $data['password'] = password_hash($password, PASSWORD_DEFAULT);
+        } elseif ($password !== '') {
+            $this->toast('Password baru minimal 6 karakter.', 'danger');
+            header('Location: '.app_url('seller/profile'));
+
+            return;
+        }
+        $u->update($data);
+        $this->toast('Profil akun berhasil disimpan.');
+        header('Location: '.app_url('seller/profile'));
     }
 }

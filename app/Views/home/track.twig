@@ -3,14 +3,15 @@
   <div class="gf-container" style="max-width:760px">
     <h1 class="gf-h2"><i class="bi bi-search"></i> Lacak Pesanan</h1>
     <p class="text-secondary">
-      Masukkan <strong>kode ambil</strong> dari halaman pesanan berhasil (contoh: A1-001).
+      Masukkan <strong>kode pesanan/ambil</strong> dari halaman pesanan berhasil (contoh: T1-001), atau kode grup
+      pesananmu.
     </p>
     <form class="d-flex gap-2 mb-4" method="get" action="/home/track">
       <input
         class="form-control form-control-lg"
         name="kode"
         value="{{ kode|e }}"
-        placeholder="A1-001"
+        placeholder="T1-001"
         required
       /><button class="btn btn-primary px-4">Cek</button>
     </form>
@@ -21,10 +22,15 @@
         </div>
       {% else %}
         {% for o in orders %}
-          <div class="card p-3 mb-3">
+          <a href="/home/orderDetail/{{ o.pickup_code|e }}" class="card p-3 mb-3 reveal track-card text-decoration-none">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div>
-                <strong>{{ o.store_name }}</strong> <span class="badge bg-secondary">Stan {{ o.booth }}</span>
+                <strong>{{ o.store_name }}</strong>
+                {% if o.fulfillment == 'delivery' %}
+                  <span class="badge bg-info text-white"><i class="bi bi-bicycle"></i> Diantar</span>
+                {% else %}
+                  <span class="badge bg-secondary"><i class="bi bi-shop"></i> Ambil di toko</span>
+                {% endif %}
               </div>
               <div>
                 <span class="badge bg-dark">{{ o.pickup_code }}</span>
@@ -33,12 +39,20 @@
             <div class="mt-2">
               Status: <span class="badge bg-warning text-white">{{ o.status }}</span> • Bayar: <em>{{
                   o.payment_method
-                }} ({{ o.payment_status }})</em>
+                }} ({{ o.payment_status }})</em> • <strong>Rp {{ o.total|number_format(0, ',', '.') }}</strong>
             </div>
+            {% if o.fulfillment == 'delivery' and o.address %}
+              <div class="text-secondary" style="font-size:13px"><i class="bi bi-geo-alt"></i> {{ o.address|e }}</div>
+            {% endif %}
             <div class="text-secondary" style="font-size:13px">
-              Menunggu → Diproses → Siap Diambil → Selesai
+              {% if o.fulfillment == 'delivery' %}
+                Menunggu → Diproses → Dikirim → Selesai
+              {% else %}
+                Menunggu → Diproses → Siap Diambil → Selesai
+              {% endif %}
             </div>
-          </div>
+            <div class="mt-2 fw-semibold" style="color:var(--primary)">Lihat Detail <i class="bi bi-arrow-right"></i></div>
+          </a>
         {% endfor %}
       {% endif %}
     {% endif %}

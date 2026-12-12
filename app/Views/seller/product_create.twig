@@ -13,7 +13,7 @@
       {{ uploadMsg }}
     </div>
   {% endif %}
-  <div class="card p-4">
+  <div class="card p-4 reveal">
     <form method="post" action="/seller/save" enctype="multipart/form-data" class="row g-2">
       <input type="hidden" name="store" value="{{ store ? store.name : '' }}" />
       <div class="col-12">

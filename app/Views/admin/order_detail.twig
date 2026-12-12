@@ -1,0 +1,104 @@
+{% extends 'admin/base.twig' %}
+{% block admin_content %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/admin">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="/admin/orders">Pesanan</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ o.pickup_code }}</li>
+    </ol>
+  </nav>
+  <h1 class="gf-h2"><i class="bi bi-receipt"></i> Pesanan {{ o.pickup_code }}</h1>
+  <div class="card p-4 mb-3 reveal">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div><small class="text-secondary">Pemesan</small></div>
+        <strong>{{ o.customer_name|e }}</strong>
+        {% if o.buyer_phone %}<div><i class="bi bi-telephone"></i> {{ o.buyer_phone|e }}</div>{% endif %}
+        <div class="mt-1 text-secondary"><i class="bi bi-shop"></i> {{ o.store_name }}</div>
+        <div class="mt-2">
+          {% if o.fulfillment == 'delivery' %}
+            <span class="badge bg-info text-white"><i class="bi bi-bicycle"></i> Diantar</span>
+            {% if o.address %}<div class="mt-1"><i class="bi bi-geo-alt"></i> {{ o.address|e }}</div>{% endif %}
+          {% else %}
+            <span class="badge bg-secondary"><i class="bi bi-shop"></i> Ambil di toko</span>
+          {% endif %}
+        </div>
+        {% if o.note %}<div class="mt-2 text-secondary">Catatan: “{{ o.note|e }}”</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <div><small class="text-secondary">Pembayaran</small></div>
+        <div>
+          {{ o.payment_method }}
+          {% if o.payment_status == 'Lunas' %}
+            <span class="badge bg-success">Lunas</span>
+          {% else %}
+            <span class="badge bg-warning text-white">Belum bayar</span>
+          {% endif %}
+        </div>
+        <div class="mt-2"><small class="text-secondary">Status</small></div>
+        <span class="badge bg-secondary">{{ o.status }}</span>
+        <div class="text-secondary" style="font-size:13px">
+          {% if o.fulfillment == 'delivery' %}
+            Menunggu → Diproses → Dikirim → Selesai
+          {% else %}
+            Menunggu → Diproses → Siap Diambil → Selesai
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card p-3 mb-3 reveal">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Produk</th>
+          <th>Qty</th>
+          <th>Harga</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in o.items %}
+          <tr>
+            <td>{{ item.product ? item.product.name|e : 'Produk dihapus' }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>Rp {{ item.price|number_format(0, ',', '.') }}</td>
+            <td><strong>Rp {{ (item.price * item.quantity)|number_format(0, ',', '.') }}</strong></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-end pt-2">
+      {% if o.shipping_cost > 0 %}
+        <div class="text-secondary">Produk Rp {{ (o.total - o.shipping_cost)|number_format(0, ',', '.') }} + Ongkir Rp {{ o.shipping_cost|number_format(0, ',', '.') }}</div>
+      {% endif %}
+      <div>Total <strong class="fs-5">Rp {{ o.total|number_format(0, ',', '.') }}</strong></div>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if o.status == 'Menunggu' %}
+      <a class="btn btn-info" href="/admin/orderStatus/{{ o.id }}/Diproses"><i class="bi bi-arrow-repeat"></i> Proses</a>
+    {% endif %}
+    {% if o.status == 'Diproses' and o.fulfillment == 'delivery' %}
+      <a class="btn btn-warning" href="/admin/orderStatus/{{ o.id }}/Dikirim"><i class="bi bi-bicycle"></i> Kirim</a>
+    {% elseif o.status == 'Diproses' %}
+      <a class="btn btn-warning" href="/admin/orderStatus/{{ o.id }}/Siap%20Diambil"><i class="bi bi-bag-check"></i> Siap diambil</a>
+    {% endif %}
+    {% if o.status in ['Diproses', 'Siap Diambil', 'Dikirim'] %}
+      <a class="btn btn-success" href="/admin/orderStatus/{{ o.id }}/Selesai"><i class="bi bi-check-lg"></i> Selesai</a>
+    {% endif %}
+    {% if o.status not in ['Selesai', 'Dibatalkan'] %}
+      <a
+        class="btn btn-danger"
+        href="/admin/orderStatus/{{ o.id }}/Dibatalkan"
+        onclick="return confirm('Batalkan pesanan ini? Stok akan dikembalikan.')"
+      >
+        <i class="bi bi-x-lg"></i> Batalkan
+      </a>
+    {% endif %}
+    {% if o.payment_status != 'Lunas' and o.status != 'Dibatalkan' %}
+      <a class="btn btn-success" href="/admin/orderPaid/{{ o.id }}"><i class="bi bi-cash-coin"></i> Tandai lunas</a>
+    {% endif %}
+    <a class="btn btn-secondary ms-auto" href="/admin/orders"><i class="bi bi-arrow-left"></i> Semua pesanan</a>
+  </div>
+{% endblock %}

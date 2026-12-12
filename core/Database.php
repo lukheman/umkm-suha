@@ -15,6 +15,7 @@ class Database
         $capsule->addConnection([
             'driver' => 'mysql',
             'host' => $config['host'],
+            'port' => $config['port'] ?? 3306,
             'database' => $config['dbname'],
             'username' => $config['user'],
             'password' => $config['pass'],

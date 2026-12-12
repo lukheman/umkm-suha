@@ -9,7 +9,7 @@
   <h1 class="gf-h2">Semua Pesanan</h1>
   <div class="d-flex gap-2 flex-wrap mb-3 filter-bar">
     <a class="btn btn-sm {% if status == '' %}btn-dark{% else %}btn-secondary{% endif %}" href="/admin/orders">Semua</a>
-    {% for s in ['Menunggu', 'Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'] %}
+    {% for s in ['Menunggu', 'Diproses', 'Siap Diambil', 'Dikirim', 'Selesai', 'Dibatalkan'] %}
       <a
         class="btn btn-sm {% if status == s %}btn-dark{% else %}btn-secondary{% endif %}"
         href="/admin/orders?status={{ s }}"
@@ -18,22 +18,29 @@
       </a>
     {% endfor %}
   </div>
-  <div class="card p-3 datatable-card">
+  <div class="card p-3 datatable-card reveal">
     <table class="table table-hover align-middle mb-0 datatable w-100">
       <thead>
         <tr>
           <th>Kode</th>
-          <th>Stan</th>
+          <th>Toko</th>
           <th>Pemesan</th>
           <th>Total</th>
           <th>Bayar</th>
           <th>Status</th>
+          <th class="no-sort">Aksi</th>
         </tr>
       </thead>
       <tbody>
         {% for o in orders %}
           <tr>
-            <td><strong>{{ o.pickup_code }}</strong></td>
+            <td>
+              <a href="/admin/orderDetail/{{ o.id }}"><strong>{{ o.pickup_code }}</strong></a><br />{% if o.fulfillment == 'delivery' %}
+                <span class="badge bg-info text-white"><i class="bi bi-bicycle"></i> Diantar</span>
+              {% else %}
+                <span class="badge bg-secondary"><i class="bi bi-shop"></i> Ambil</span>
+              {% endif %}
+            </td>
             <td>{{ o.store_name|e }}</td>
             <td>{{ o.customer_name|e }}</td>
             <td>
@@ -43,7 +50,12 @@
               {% if o.payment_status == 'Lunas' %}
                 <span class="badge bg-success">Lunas</span>
               {% else %}
-                <span class="badge bg-warning text-white">Belum bayar</span>
+                <span class="badge bg-warning text-white">Belum bayar</span>{% if o.status != 'Dibatalkan' %}<br /><a
+                  href="/admin/orderPaid/{{ o.id }}"
+                  class="btn btn-sm btn-success mt-1"
+                >
+                  <i class="bi bi-cash-coin"></i> Tandai lunas
+                </a>{% endif %}
               {% endif %}
             </td>
             <td>
@@ -53,6 +65,8 @@
                 <span class="badge bg-info text-white">Diproses</span>
               {% elseif o.status == 'Siap Diambil' %}
                 <span class="badge bg-warning text-white">Siap Diambil</span>
+              {% elseif o.status == 'Dikirim' %}
+                <span class="badge bg-info text-white">Dikirim</span>
               {% elseif o.status == 'Selesai' %}
                 <span class="badge bg-success">Selesai</span>
               {% elseif o.status == 'Dibatalkan' %}
@@ -61,10 +75,31 @@
                 <span class="badge bg-secondary">{{ o.status }}</span>
               {% endif %}
             </td>
+            <td>
+              <div class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="/admin/orderDetail/{{ o.id }}">
+                  <i class="bi bi-eye"></i> Detail
+                </a>
+                {% if o.status == 'Menunggu' %}
+                  <a class="btn btn-sm btn-info" href="/admin/orderStatus/{{ o.id }}/Diproses">Proses</a>
+                {% endif %}
+                {% if o.status == 'Diproses' and o.fulfillment == 'delivery' %}
+                  <a class="btn btn-sm btn-warning" href="/admin/orderStatus/{{ o.id }}/Dikirim">Kirim</a>
+                {% elseif o.status == 'Diproses' %}
+                  <a class="btn btn-sm btn-warning" href="/admin/orderStatus/{{ o.id }}/Siap%20Diambil">Siap diambil</a>
+                {% endif %}
+                {% if o.status in ['Diproses', 'Siap Diambil', 'Dikirim'] %}
+                  <a class="btn btn-sm btn-success" href="/admin/orderStatus/{{ o.id }}/Selesai">Selesai</a>
+                {% endif %}
+                {% if o.status not in ['Selesai', 'Dibatalkan'] %}
+                  <a class="btn btn-sm btn-danger" href="/admin/orderStatus/{{ o.id }}/Dibatalkan">Batal</a>
+                {% endif %}
+              </div>
+            </td>
           </tr>
         {% else %}
           <tr>
-            <td colspan="6" class="text-secondary">Tidak ada pesanan.</td>
+            <td colspan="7" class="text-secondary">Tidak ada pesanan.</td>
           </tr>
         {% endfor %}
       </tbody>

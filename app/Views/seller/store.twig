@@ -12,7 +12,7 @@
       {{ uploadMsg }}
     </div>
   {% endif %}
-  <div class="card p-4">
+  <div class="card p-4 reveal">
     <form method="post" action="/seller/updateStore" enctype="multipart/form-data" class="row g-2">
       <div class="col-md-8">
         <label class="form-label">Nama toko *</label><input
@@ -24,13 +24,52 @@
         />
       </div>
       <div class="col-md-4">
-        <label class="form-label">Nomor stan</label><input
+        <label class="form-label">Jam buka</label><input
           class="form-control"
-          name="booth"
-          value="{{ store and store.booth_number ? store.booth_number|e : '' }}"
-          maxlength="10"
-          placeholder="A4"
+          name="opening_hours"
+          value="{{ store ? store.opening_hours|default('')|e : '' }}"
+          maxlength="100"
+          placeholder="cth: 08.00–20.00"
         />
+      </div>
+      <div class="col-12">
+        <label class="form-label">Alamat toko</label><input
+          class="form-control"
+          name="address"
+          value="{{ store ? store.address|default('')|e : '' }}"
+          maxlength="255"
+          placeholder="cth: Jl. Merdeka No. 12, Kolaka"
+        />
+        <div class="form-text">Ditampilkan ke pembeli untuk ambil di toko dan patokan antar.</div>
+      </div>
+      <div class="col-12">
+        <div class="card p-3" style="background:var(--bg2)">
+          <div class="form-check form-switch mb-2">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              id="servesDelivery"
+              name="serves_delivery"
+              value="1"
+              {{ store and store.delivery_fee is not null ? 'checked' : '' }}
+            /><label class="form-check-label fw-bold" for="servesDelivery">
+              <i class="bi bi-bicycle"></i> Melayani antar lokal
+            </label>
+          </div>
+          <label class="form-label">Ongkir antar (Rp)</label>
+          <input
+            class="form-control{% if not store or store.delivery_fee is null %} d-none{% endif %}"
+            id="deliveryFee"
+            type="number"
+            min="0"
+            step="1000"
+            name="delivery_fee"
+            value="{{ store and store.delivery_fee is not null ? store.delivery_fee : 5000 }}"
+            placeholder="0 = gratis antar"
+          />
+          <div class="form-text">Isi 0 untuk antar gratis. Pembeli melihat ongkir ini saat checkout.</div>
+        </div>
       </div>
       <div class="col-12">
         <label class="form-label">Deskripsi</label><textarea class="form-control" name="description" maxlength="500">
@@ -76,4 +115,8 @@
       </div>
     </form>
   </div>
+  <script>
+    var sw=document.getElementById('servesDelivery'),fee=document.getElementById('deliveryFee');
+    if(sw&&fee){sw.addEventListener('change',function(){fee.classList.toggle('d-none',!sw.checked);});}
+  </script>
 {% endblock %}

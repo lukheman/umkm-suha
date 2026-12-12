@@ -9,4 +9,5 @@
 .aider*
 
 /public/uploads/
+/.local-db/
 data-akun-kelompok.txt

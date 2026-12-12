@@ -12,7 +12,7 @@
       <i class="bi bi-plus-lg"></i> Tambah
     </button>
   </div>
-  <div class="card p-3 datatable-card">
+  <div class="card p-3 datatable-card reveal">
     <table class="table table-hover align-middle mb-0 datatable w-100">
       <thead>
         <tr>
@@ -31,10 +31,19 @@
             <td>{{ u.phone|default('—')|e }}</td>
             <td>
               {{ u.store_name|default('—')|e }}
-              {% if u.booth_number %}
-                <br /><small class="text-secondary">Stan {{ u.booth_number|e }} • {{ u.product_count }} produk</small>
-              {% elseif u.store_name %}
-                <br /><small class="text-secondary">{{ u.product_count }} produk</small>
+              {% if u.store_name %}
+                <br /><small class="text-secondary">{{ u.product_count }} produk</small><br /><span
+                  class="badge {% if u.store_approved %}bg-success{% else %}bg-secondary{% endif %}"
+                >
+                  {{ u.store_approved ? 'Tayang di katalog' : 'Tersembunyi' }}
+                </span>
+                <a
+                  href="/admin/toggleStore/{{ u.store_id }}"
+                  onclick="return confirm('Ubah status tayang toko ini?')"
+                  class="small"
+                >
+                  Ubah
+                </a>
               {% endif %}
             </td>
             <td>
@@ -99,7 +108,7 @@
             </div>
             <div class="col-12">
               <label class="form-label">Nama toko</label>
-              <input class="form-control" name="store_name" maxlength="100" placeholder="cth: Stan Gorengan A4" />
+              <input class="form-control" name="store_name" maxlength="100" placeholder="cth: Toko Gorengan Bu Sari" />
             </div>
           </div>
           <div class="modal-footer">
@@ -160,23 +169,13 @@
                   placeholder="cth: 081234567890"
                 />
               </div>
-              <div class="col-8">
+              <div class="col-12">
                 <label class="form-label">Nama toko</label>
                 <input
                   class="form-control"
                   name="store_name"
                   maxlength="100"
                   value="{{ u.store_name|default('')|e }}"
-                />
-              </div>
-              <div class="col-4">
-                <label class="form-label">No. stan</label>
-                <input
-                  class="form-control"
-                  name="booth_number"
-                  maxlength="10"
-                  value="{{ u.booth_number|default('')|e }}"
-                  placeholder="A4"
                 />
               </div>
             </div>

@@ -2,28 +2,28 @@
 {% block content %}
   <style>
     /* Sidebar: mobile-first, off-canvas di HP, fixed di desktop */
-    .admin-side{position:fixed;left:0;top:0;bottom:0;width:270px;background:#fff;border-right:1px solid
-    #f0f0f0;z-index:120;padding:16px 12px;overflow-y:auto;box-shadow:var(--sh-pop);transition:transform .25s
+    .admin-side{position:fixed;left:0;top:0;bottom:0;width:270px;background:var(--surface);border-right:1px solid
+    var(--line-soft);z-index:120;padding:16px 12px;overflow-y:auto;box-shadow:var(--sh-pop);transition:transform .25s
     ease;transform:translateX(-110%)} @media(min-width:861px){.admin-side{width:260px;transform:none} body.panel-closed
     .admin-side{transform:translateX(-110%)}} .admin-side
     h4{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1.5px;margin:4px 12px 8px} /*
-    Bootstrap nav-pills + sentuhan tema expo */ .admin-side
-    .nav-link{display:flex;align-items:center;gap:10px;color:#000;font-weight:600;font-size:14px;border-radius:12px;padding:12px;min-height:44px}
-    .admin-side .nav-link:hover{background:#fafafa} .admin-side .nav-pills
-    .nav-link.active{background:#E2543A;color:#fff} .admin-side .nav-link.logout{color:#C0262D} .admin-side
-    .nav-link.logout:hover{background:#F9E2E3;color:#8E1B22}
-    .admin-badge{margin-left:auto;background:#C0262D;color:#fff;font-size:11px;font-weight:700;border-radius:9999px;padding:2px
+    Bootstrap nav-pills + sentuhan tema UMKM Lokal */ .admin-side
+    .nav-link{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:14px;border-radius:12px;padding:12px;min-height:44px}
+    .admin-side .nav-link:hover{background:var(--line-soft)} .admin-side .nav-pills
+    .nav-link.active{background:#117A43;color:#fff} .admin-side .nav-link.logout{color:#B42318} .admin-side
+    .nav-link.logout:hover{background:#FDECEA;color:#912018}
+    .admin-badge{margin-left:auto;background:#B42318;color:#fff;font-size:11px;font-weight:700;border-radius:9999px;padding:2px
     8px} .side-logo{display:block;text-align:center;padding:8px 0 12px} .side-logo
     img{height:80px;width:auto;max-width:100%} .admin-main{margin-left:0;padding:16px 16px
     48px;min-height:80vh;transition:margin-left .25s ease}
     @media(min-width:861px){.admin-main{margin-left:260px;padding:24px 32px 64px} body.panel-closed
     .admin-main,body.panel-closed .gf-footer{margin-left:0}} body.panel-closed .admin-side{transform:translateX(-110%)}
     body.panel-closed .admin-main,body.panel-closed .gf-footer{margin-left:0} .admin-main .gf-h2{margin-top:0} /* Tema
-    kustom di atas Bootstrap */ .admin-main .card{border-radius:16px;border:1px solid #f0f0f0} .admin-main
-    .table{--bs-table-hover-bg:#FCEFD9} .admin-main .table thead
-    th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#666;background:#FFF9EF;border-bottom:2px solid
-    #E2543A;white-space:nowrap} .stat-card{border-top:4px solid #E2543A} .stat-card.green{border-top-color:#7C9A2E}
-    .stat-card.red{border-top-color:#C0262D} .stat-card.blue{border-top-color:#2B4570} .stat-icon{font-size:28px}
+    kustom di atas Bootstrap */ .admin-main .card{border-radius:14px;border:1px solid var(--line-soft)} .admin-main
+    .table{--bs-table-hover-bg:#EAF2EA} .admin-main .table thead
+    th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#666;background:var(--bg2);border-bottom:2px solid
+    #117A43;white-space:nowrap} .stat-card{border-top:4px solid #117A43} .stat-card.green{border-top-color:#128C4C}
+    .stat-card.red{border-top-color:#B42318} .stat-card.blue{border-top-color:#14666B} .stat-icon{font-size:28px}
     .gf-footer{margin-left:0} .admin-menu-btn{display:inline-flex} .admin-scrim{display:none} body.panel-open
     .admin-side{transform:none} body.panel-open
     .admin-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:110}
@@ -31,7 +31,10 @@
     .admin-scrim{display:none!important}}
   </style>
   <aside class="admin-side">
-    <a class="side-logo" href="/"><img src="/logo/logo-ladusing.png" alt="Logo Ladusing" /></a>
+    <a class="side-logo text-decoration-none" href="/">
+      <span class="gf-logo-mark"><i class="bi bi-shop-window"></i></span>
+      <span class="brand-word">UMKM<em>Lokal</em></span>
+    </a>
     <h4>Menu Admin</h4>
     <nav class="nav nav-pills flex-column">
       <a class="nav-link {% if menu == 'dashboard' %}active{% endif %}" href="/admin">
@@ -52,8 +55,11 @@
       <a class="nav-link {% if menu == 'orders' %}active{% endif %}" href="/admin/orders">
         <i class="bi bi-receipt"></i> Pesanan
       </a>
+      <a class="nav-link {% if menu == 'reports' %}active{% endif %}" href="/admin/reports">
+        <i class="bi bi-bar-chart-line"></i> Laporan
+      </a>
     </nav>
-    <div class="admin-div" style="border-top:1px solid #f0f0f0;margin:8px 0"></div>
+    <div class="admin-div" style="border-top:1px solid var(--line);margin:8px 0"></div>
     <nav class="nav nav-pills flex-column">
       <a class="nav-link" href="/"><i class="bi bi-globe"></i> Lihat situs</a>
       <a class="nav-link logout" href="/logout"><i class="bi bi-box-arrow-right"></i> Keluar</a>

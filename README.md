@@ -1,6 +1,6 @@
-# KewirausahaanDigitalFTI — Marketplace Makanan Multi-Vendor (MVP)
+# UMKM Lokal — Marketplace UMKM Multi-Vendor (MVP)
 
-Marketplace makanan Bahasa Indonesia berbasis PHP MVC, Twig, Bootstrap, dan Eloquent. MVP mencakup katalog, pencarian/filter, autentikasi, keranjang, checkout, dan dashboard penjual.
+Marketplace Bahasa Indonesia untuk UMKM berbasis PHP MVC, Twig, Bootstrap, dan Eloquent. Pembeli menjelajahi katalog banyak toko, pesan tanpa akun, lalu **ambil di toko atau diantar lokal** (ongkir flat per toko). MVP mencakup katalog, pencarian/filter, autentikasi penjual, keranjang, checkout per toko, dan dashboard penjual.
 
 ## Menjalankan lokal
 
@@ -26,24 +26,14 @@ Marketplace makanan Bahasa Indonesia berbasis PHP MVC, Twig, Bootstrap, dan Eloq
 Akun seed: `admin` / `password123` (ubah password setelah install). Dashboard penjual: `/seller` — penjual daftar lewat `/register` lalu disetujui admin.
 Akun seed admin: `admin` / `password123`. Dashboard admin: `/admin` (persetujuan penjual, pengguna, kategori, produk, pesanan).
 
-Checkout expo tanpa login: pembeli tekan Beli pada satu menu, isi nama + WA, langsung dapat satu kode ambil, bayar QRIS atau tunai di stan (tanpa payment gateway — verifikasi manual oleh penjual). Lihat `EXPO.md` untuk skema lengkap. Upload foto memakai URL gambar; storage dan validasi upload dapat ditambahkan pada tahap berikutnya.
+Checkout tanpa login: pembeli pilih produk dari satu toko, isi nama + WA, pilih **ambil di toko** atau **diantar** (alamat + ongkir flat toko), lalu dapat kode pesanan dan bayar QRIS atau tunai (tanpa payment gateway — verifikasi manual oleh penjual). Lihat `UMKM.md` untuk skema lengkap.
 
-## Menjalankan dengan Podman
+## Menjalankan langsung (tanpa Docker/Podman)
 
-Untuk deployment pada `https://fti.usn.ac.id/expo-ilkom-2026/`, set `APP_BASE_PATH=/expo-ilkom-2026`.
-
-Image aplikasi memakai PHP 7.4 dan MySQL 8. Jalankan dari root project:
-
-```bash
-podman compose up --build -d
-podman compose exec app php setup_db.php
-podman compose exec app php public/migrate.php
-podman compose exec app php database/seed.php
-```
-
-Buka `http://localhost:8000`. Hentikan container dengan `podman compose down`.
-
-Jika `podman compose` belum tersedia, install provider Compose (`podman-compose`) atau jalankan container manual memakai `Dockerfile` dan `compose.yaml` sebagai referensi.
+Aplikasi berjalan langsung dengan PHP built-in server (`composer serve`) dan
+terhubung ke MySQL/MariaDB lokal melalui `.env`. Untuk deployment di
+subdirectory, set `APP_BASE_PATH=/nama-folder` (contoh: `APP_BASE_PATH=/umkm`).
+Bila MySQL berjalan di port selain 3306, isi `DB_PORT` di `.env`.
 
 ## 🚀 Fitur
 
@@ -58,8 +48,8 @@ Jika `podman compose` belum tersedia, install provider Compose (`podman-compose`
 
 1. **Clone repositori**:
    ```bash
-   git clone <url-repositori> norion
-   cd norion
+   git clone <url-repositori> umkm
+   cd umkm
    ```
 
 2. **Install Dependensi**:
