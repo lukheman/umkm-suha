@@ -1,0 +1,30 @@
+2026-12-12 19:26:39 0 [Note] Starting MariaDB 13.1.2-MariaDB source revision 8d58226507635114bf4547ce4e10a61f3e578c00 server_uid wPmFq7hGJA3NspJM0s7gR9xD34A= as process 65302
+2026-12-12 19:26:39 0 [Note] InnoDB: Compressed tables use zlib 1.4
+2026-12-12 19:26:39 0 [Note] InnoDB: Number of transaction pools: 1
+2026-12-12 19:26:39 0 [Note] InnoDB: Using crc32 + pclmulqdq instructions
+2026-12-12 19:26:39 0 [Note] InnoDB: Using io_uring
+2026-12-12 19:26:39 0 [Note] InnoDB: innodb_buffer_pool_size_max=8388608m, innodb_buffer_pool_size=128m
+2026-12-12 19:26:39 0 [Note] InnoDB: Initialized memory pressure event listener
+2026-12-12 19:26:39 0 [Note] InnoDB: Completed initialization of buffer pool
+2026-12-12 19:26:39 0 [Note] InnoDB: File system buffers for log disabled (block size=512 bytes)
+2026-12-12 19:26:39 0 [Note] InnoDB: End of log at LSN=45669
+2026-12-12 19:26:39 0 [Note] InnoDB: Opened 3 undo tablespaces
+2026-12-12 19:26:39 0 [Note] InnoDB: 128 rollback segments in 3 undo tablespaces are active.
+2026-12-12 19:26:39 0 [Note] InnoDB: Setting file './ibtmp1' size to 12.000MiB. Physically writing the file full; Please wait ...
+2026-12-12 19:26:39 0 [Note] InnoDB: File './ibtmp1' size is now 12.000MiB.
+2026-12-12 19:26:39 0 [Note] InnoDB: log sequence number 45669; transaction id 14
+2026-12-12 19:26:39 0 [Note] InnoDB: Loading buffer pool(s) from /home/akmal/Code/30_Freelance/46_suha/umkm/.local-db/data/ib_buffer_pool
+2026-12-12 19:26:39 0 [Note] Plugin 'wsrep-provider' is disabled.
+2026-12-12 19:26:39 0 [Note] InnoDB: Buffer pool(s) load completed at 261212 19:26:39
+2026-12-12 19:26:40 0 [Note] Server socket created on IP: '127.0.0.1', port: '3307'.
+2026-12-12 19:26:40 0 [Note] mariadbd: Event Scheduler: Loaded 0 events
+2026-12-12 19:26:40 0 [Note] mariadbd: ready for connections.
+Version: '13.1.2-MariaDB'  socket: '/home/akmal/Code/30_Freelance/46_suha/umkm/.local-db/mysql.sock'  port: 3307  Arch Linux
+2026-12-12 19:32:00 0 [Note] mariadbd (initiated by: root[root] @ localhost [127.0.0.1]): Normal shutdown
+2026-12-12 19:32:00 0 [Note] InnoDB: FTS optimize thread exiting.
+2026-12-12 19:32:00 0 [Note] InnoDB: Starting shutdown...
+2026-12-12 19:32:00 0 [Note] InnoDB: Dumping buffer pool(s) to /home/akmal/Code/30_Freelance/46_suha/umkm/.local-db/data/ib_buffer_pool
+2026-12-12 19:32:00 0 [Note] InnoDB: Buffer pool(s) dump completed at 261212 19:32:00
+2026-12-12 19:32:00 0 [Note] InnoDB: Removed temporary tablespace data file: "./ibtmp1"
+2026-12-12 19:32:00 0 [Note] Shutdown completed; log sequence number 97735; transaction id 139
+2026-12-12 19:32:00 0 [Note] mariadbd: Shutdown complete
