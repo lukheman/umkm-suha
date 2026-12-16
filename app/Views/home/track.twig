@@ -40,6 +40,9 @@
               Status: <span class="badge bg-warning text-white">{{ o.status }}</span> • Bayar: <em>{{
                   o.payment_method
                 }} ({{ o.payment_status }})</em> • <strong>Rp {{ o.total|number_format(0, ',', '.') }}</strong>
+              {% if o.payment_proof and o.payment_status != 'Lunas' %}
+                <span class="badge bg-info text-white">Bukti terkirim</span>
+              {% endif %}
             </div>
             {% if o.fulfillment == 'delivery' and o.address %}
               <div class="text-secondary" style="font-size:13px"><i class="bi bi-geo-alt"></i> {{ o.address|e }}</div>

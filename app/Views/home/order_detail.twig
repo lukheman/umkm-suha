@@ -95,8 +95,8 @@
         </div>
         {% if o.payment_method == 'QRIS' and o.payment_status != 'Lunas' %}
           <div class="text-secondary">
-            Scan QRIS ini untuk membayar <strong>Rp {{ o.total|number_format(0, ',', '.') }}</strong>, lalu penjual
-            akan menandai lunas.
+            Scan QRIS ini untuk membayar <strong>Rp {{ o.total|number_format(0, ',', '.') }}</strong>, lalu unggah
+            bukti pembayaran di bawah agar penjual bisa memverifikasi.
           </div>
         {% elseif o.payment_status == 'Lunas' %}
           <div class="text-secondary">Pembayaran pesanan ini sudah <strong>Lunas</strong>.</div>
@@ -107,7 +107,105 @@
     {% elseif o.payment_method == 'QRIS' %}
       <div class="alert alert-info reveal">
         <i class="bi bi-qr-code-scan"></i> Toko belum memasang foto QRIS di profilnya. Scan QRIS langsung di toko
-        {{ o.store_name }}, penjual akan menandai lunas setelah pembayaran.
+        {{ o.store_name }}, lalu unggah bukti pembayaran di bawah agar penjual bisa memverifikasi.
+      </div>
+    {% endif %}
+
+    {% if o.payment_method == 'QRIS' %}
+      <div class="card p-3 mb-3 reveal" id="bukti-pembayaran">
+        <strong><i class="bi bi-receipt-cutoff"></i> Bukti Pembayaran QRIS</strong>
+        {% if o.payment_proof %}
+          <div class="my-2">
+            <a href="{{ o.payment_proof|e }}" target="_blank" rel="noopener">
+              <img
+                src="{{ o.payment_proof|e }}"
+                alt="Bukti pembayaran {{ o.pickup_code|e }}"
+                style="max-width:240px;width:100%"
+              />
+            </a>
+          </div>
+          {% if o.payment_status == 'Lunas' %}
+            <div class="alert alert-success mb-0">
+              <i class="bi bi-check-circle"></i> Bukti pembayaran sudah <strong>diverifikasi penjual</strong>.
+            </div>
+          {% elseif o.status == 'Dibatalkan' %}
+            <div class="alert alert-secondary mb-0">
+              <i class="bi bi-x-circle"></i> Pesanan ini sudah dibatalkan.
+            </div>
+          {% else %}
+            <div class="alert alert-info mb-0">
+              <i class="bi bi-hourglass-split"></i> Bukti pembayaran sudah terkirim dan sedang
+              <strong>menunggu verifikasi penjual</strong>.
+            </div>
+          {% endif %}
+        {% elseif o.payment_status == 'Lunas' %}
+          <div class="alert alert-success mb-0 mt-2">
+            <i class="bi bi-check-circle"></i> Pembayaran pesanan ini sudah <strong>Lunas</strong>.
+          </div>
+        {% elseif o.status == 'Dibatalkan' %}
+          <div class="alert alert-secondary mb-0 mt-2">
+            <i class="bi bi-x-circle"></i> Pesanan ini sudah dibatalkan.
+          </div>
+        {% else %}
+          <p class="text-secondary mt-2 mb-2">
+            Sudah membayar? Unggah foto/struk bukti pembayaran agar penjual bisa memverifikasi pesananmu.
+          </p>
+        {% endif %}
+
+        {% if o.payment_status != 'Lunas' and o.status != 'Dibatalkan' %}
+          <form
+            method="post"
+            action="/home/uploadProof/{{ o.pickup_code|e }}"
+            enctype="multipart/form-data"
+            class="row g-2"
+          >
+            <div class="col-12">
+              <input
+                class="form-control"
+                id="proofInput"
+                type="file"
+                name="proof"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                required
+              />
+              <div class="form-text">
+                JPG/PNG/WebP/GIF, maks 2MB.{% if o.payment_proof %}
+                  Upload baru untuk mengganti bukti sebelumnya.
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-12" id="proofPreviewWrap" hidden>
+              <img
+                id="proofPreview"
+                alt="Pratinjau bukti pembayaran"
+                style="max-width:200px;width:100%"
+              />
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary">
+                <i class="bi bi-upload"></i>
+                {{ o.payment_proof ? 'Ganti Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}
+              </button>
+            </div>
+          </form>
+          <script>
+            (function () {
+              var input = document.getElementById('proofInput');
+              var wrap = document.getElementById('proofPreviewWrap');
+              var img = document.getElementById('proofPreview');
+              if (!input || !wrap || !img) return;
+              input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
+                if (!file) {
+                  wrap.hidden = true;
+                  return;
+                }
+                img.src = URL.createObjectURL(file);
+                wrap.hidden = false;
+              });
+            })();
+          </script>
+        {% endif %}
       </div>
     {% endif %}
 

@@ -74,6 +74,36 @@
       <div>Total <strong class="fs-5">Rp {{ o.total|number_format(0, ',', '.') }}</strong></div>
     </div>
   </div>
+  {% if o.payment_proof %}
+    <div class="card p-3 mb-3 reveal">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <strong><i class="bi bi-receipt-cutoff"></i> Bukti Pembayaran dari Pembeli</strong>
+        {% if o.payment_status == 'Lunas' %}
+          <span class="badge bg-success">Terverifikasi</span>
+        {% else %}
+          <span class="badge bg-warning text-white">Menunggu verifikasi</span>
+        {% endif %}
+      </div>
+      <div class="mt-2">
+        <a href="{{ o.payment_proof|e }}" target="_blank" rel="noopener">
+          <img
+            src="{{ o.payment_proof|e }}"
+            alt="Bukti pembayaran {{ o.pickup_code|e }}"
+            style="max-width:280px;width:100%"
+          />
+        </a>
+      </div>
+      <div class="text-secondary mt-1" style="font-size:13px">
+        {% if o.payment_proof_at %}Dikirim {{ o.payment_proof_at|date('d/m/Y H:i') }}.{% endif %}
+        Klik gambar untuk membuka ukuran penuh.
+      </div>
+      {% if o.payment_status != 'Lunas' and o.status != 'Dibatalkan' %}
+        <div class="text-secondary mt-1" style="font-size:13px">
+          Periksa bukti ini, lalu tekan <strong>Tandai lunas</strong> bila pembayaran sudah sesuai.
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
   <div class="d-flex flex-wrap gap-2">
     {% if o.status == 'Menunggu' %}
       <a class="btn btn-info" href="/seller/status/{{ o.id }}/Diproses"><i class="bi bi-arrow-repeat"></i> Proses</a>

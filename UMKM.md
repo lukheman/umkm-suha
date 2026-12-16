@@ -31,10 +31,14 @@ dengan dua cara — **ambil di toko** atau **diantar lokal**.
 
 | Metode | Cara kerja |
 |---|---|
-| **QRIS** | Pembeli scan QR milik toko, lalu tunjukkan bukti ke penjual. Penjual menekan **Tandai lunas** di dashboard. |
+| **QRIS** | Pembeli scan QR milik toko, lalu mengunggah foto/struk bukti pembayaran di halaman **Detail Pesanan**. Bukti tampil di dashboard penjual dan admin untuk diverifikasi, lalu penjual menekan **Tandai lunas**. |
 | **Tunai** | Bayar cash saat ambil di toko, atau saat pesanan diantar. |
 
 Status bayar per pesanan: `Belum bayar` → `Lunas` (diverifikasi penjual).
+Bukti pembayaran disimpan di `orders.payment_proof` (file di folder `uploads/`)
+dengan waktu unggah `orders.payment_proof_at`. Bukti hanya bisa diunggah untuk
+pesanan QRIS yang belum lunas dan belum dibatalkan; mengunggah ulang akan
+mengganti bukti sebelumnya.
 
 ## 4. Status pesanan (per toko)
 

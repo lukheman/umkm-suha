@@ -26,7 +26,7 @@ Marketplace Bahasa Indonesia untuk UMKM berbasis PHP MVC, Twig, Bootstrap, dan E
 Akun seed: `admin` / `password123` (ubah password setelah install). Dashboard penjual: `/seller` — penjual daftar lewat `/register` lalu disetujui admin.
 Akun seed admin: `admin` / `password123`. Dashboard admin: `/admin` (persetujuan penjual, pengguna, kategori, produk, pesanan).
 
-Checkout tanpa login: pembeli pilih produk dari satu toko, isi nama + WA, pilih **ambil di toko** atau **diantar** (alamat + ongkir flat toko), lalu dapat kode pesanan dan bayar QRIS atau tunai (tanpa payment gateway — verifikasi manual oleh penjual). Lihat `UMKM.md` untuk skema lengkap.
+Checkout tanpa login: pembeli pilih produk dari satu toko, isi nama + WA, pilih **ambil di toko** atau **diantar** (alamat + ongkir flat toko), lalu dapat kode pesanan dan bayar QRIS atau tunai (tanpa payment gateway — verifikasi manual oleh penjual). Untuk QRIS, pembeli dapat mengunggah foto/struk bukti pembayaran di halaman detail pesanan; bukti tampil ke penjual dan admin untuk diverifikasi sebelum **Tandai lunas**. Lihat `UMKM.md` untuk skema lengkap.
 
 ## Menjalankan langsung (tanpa Docker/Podman)
 

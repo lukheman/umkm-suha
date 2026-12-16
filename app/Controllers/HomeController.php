@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
 use Core\Controller;
+use Illuminate\Database\Capsule\Manager as Capsule;
 
 class HomeController extends Controller
 {
@@ -462,5 +463,114 @@ class HomeController extends Controller
         $o->store_name = $store ? $store->name : 'Toko '.$o->store_id;
         $o->qris_image = $store->qris_image ?? null;
         $this->view('home/order_detail', ['title' => 'Detail Pesanan '.$o->pickup_code, 'o' => $o, 'store' => $store]);
+    }
+
+    // Pembeli mengunggah bukti pembayaran QRIS. Akses memakai kode pesanan (tanpa login).
+    public function uploadProof($code = null)
+    {
+        $code = urldecode((string) $code);
+        $o = $code !== '' ? Order::where('pickup_code', $code)->first() : null;
+        if (! $o) {
+            $this->toast('Kode pesanan tidak ditemukan.', 'danger');
+            header('Location: '.app_url('home/track'));
+
+            return;
+        }
+        $back = app_url('home/orderDetail/'.rawurlencode($o->pickup_code));
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            header('Location: '.$back);
+
+            return;
+        }
+        if ($o->payment_method !== 'QRIS') {
+            $this->toast('Bukti pembayaran hanya untuk pesanan dengan metode QRIS.', 'danger');
+            header('Location: '.$back);
+
+            return;
+        }
+        if ($o->payment_status === 'Lunas') {
+            $this->toast('Pembayaran pesanan ini sudah lunas.', 'danger');
+            header('Location: '.$back);
+
+            return;
+        }
+        if ($o->status === 'Dibatalkan') {
+            $this->toast('Pesanan ini sudah dibatalkan.', 'danger');
+            header('Location: '.$back);
+
+            return;
+        }
+
+        $error = null;
+        $path = $this->uploadPaymentProof($_FILES['proof'] ?? null, $error);
+        if (! $path) {
+            $messages = [
+                'kosong' => 'Pilih foto bukti pembayaran dulu.',
+                'besar' => 'Ukuran foto terlalu besar (maks 2MB).',
+                'tipe' => 'Format file harus JPG, PNG, WebP, atau GIF.',
+            ];
+            $this->toast($messages[$error] ?? 'Upload bukti pembayaran gagal. Coba lagi.', 'danger');
+            header('Location: '.$back);
+
+            return;
+        }
+
+        if ($o->payment_proof) {
+            $this->removeUploadedFile($o->payment_proof);
+        }
+        Capsule::table('orders')->where('id', $o->id)->update([
+            'payment_proof' => $path,
+            // Pakai jam database agar konsisten dengan zona waktu server MySQL.
+            'payment_proof_at' => Capsule::raw('NOW()'),
+        ]);
+        $this->toast('Bukti pembayaran terkirim. Penjual akan memverifikasi.');
+        header('Location: '.$back);
+    }
+
+    private function uploadPaymentProof($file, &$error)
+    {
+        $error = null;
+        if (! $file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            $error = 'kosong';
+
+            return null;
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $error = 'gagal';
+
+            return null;
+        }
+        if ($file['size'] > 2 * 1024 * 1024) {
+            $error = 'besar';
+
+            return null;
+        }
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $map = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+        $mime = $finfo->file($file['tmp_name']);
+        if (! isset($map[$mime]) || ! @getimagesize($file['tmp_name'])) {
+            $error = 'tipe';
+
+            return null;
+        }
+        $dir = __DIR__.'/../../uploads';
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $name = bin2hex(random_bytes(12)).'.'.$map[$mime];
+        if (! move_uploaded_file($file['tmp_name'], $dir.'/'.$name)) {
+            $error = 'gagal';
+
+            return null;
+        }
+
+        return '/uploads/'.$name;
+    }
+
+    private function removeUploadedFile($path)
+    {
+        if ($path && str_starts_with($path, '/uploads/')) {
+            @unlink(__DIR__.'/../..'.$path);
+        }
     }
 }

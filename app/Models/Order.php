@@ -8,7 +8,11 @@ class Order extends Model
 {
     protected $table = 'orders';
 
-    protected $fillable = ['user_id', 'store_id', 'group_code', 'pickup_code', 'customer_name', 'buyer_phone', 'address', 'fulfillment', 'payment_method', 'payment_status', 'shipping_cost', 'total', 'status', 'note'];
+    protected $fillable = ['user_id', 'store_id', 'group_code', 'pickup_code', 'customer_name', 'buyer_phone', 'address', 'fulfillment', 'payment_method', 'payment_status', 'payment_proof', 'payment_proof_at', 'shipping_cost', 'total', 'status', 'note'];
+
+    protected $casts = [
+        'payment_proof_at' => 'datetime',
+    ];
 
     public function items()
     {

@@ -31,7 +31,7 @@ CREATE TABLE `categories` (
   `updated_at` timestamp NULL DEFAULT NULL,
   `image` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -113,6 +113,8 @@ CREATE TABLE `orders` (
   `fulfillment` varchar(255) NOT NULL DEFAULT 'pickup',
   `payment_status` varchar(255) NOT NULL DEFAULT 'Belum bayar',
   `shipping_cost` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `payment_proof` varchar(255) DEFAULT NULL,
+  `payment_proof_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
@@ -125,10 +127,10 @@ SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
 LOCK TABLES `orders` WRITE;
 ALTER TABLE `orders` DISABLE KEYS;
 INSERT INTO `orders` VALUES
-(1,NULL,'TestSatu','Ambil di toko','Tunai',20000.00,'Selesai',NULL,'2026-12-12 03:39:04','2026-12-12 03:39:16',1,'GB-20261212113904-4F14','T1-001',NULL,'pickup','Belum bayar',0.00),
-(2,NULL,'TestDua','Ambil di toko','Tunai',30000.00,'Dibatalkan',NULL,'2026-12-12 03:39:04','2026-12-12 03:39:16',1,'GB-20261212113904-6065','T1-002',NULL,'pickup','Belum bayar',0.00),
-(3,NULL,'fdafda','Ambil di toko','QRIS',10000.00,'Menunggu',NULL,'2026-12-12 03:59:17','2026-12-12 03:59:17',1,'GB-20261212115917-E26D','T1-003',NULL,'pickup','Belum bayar',0.00),
-(4,NULL,'sd','Ambil di toko','QRIS',10000.00,'Menunggu',NULL,'2026-12-12 04:06:47','2026-12-12 04:06:47',1,'GB-20261212120647-FBDD','T1-004','02200202','pickup','Belum bayar',0.00);
+(1,NULL,'TestSatu','Ambil di toko','Tunai',20000.00,'Selesai',NULL,'2026-12-12 03:39:04','2026-12-12 03:39:16',1,'GB-20261212113904-4F14','T1-001',NULL,'pickup','Belum bayar',0.00,NULL,NULL),
+(2,NULL,'TestDua','Ambil di toko','Tunai',30000.00,'Dibatalkan',NULL,'2026-12-12 03:39:04','2026-12-12 03:39:16',1,'GB-20261212113904-6065','T1-002',NULL,'pickup','Belum bayar',0.00,NULL,NULL),
+(3,NULL,'fdafda','Ambil di toko','QRIS',10000.00,'Menunggu',NULL,'2026-12-12 03:59:17','2026-12-16 04:45:14',1,'GB-20261212115917-E26D','T1-003',NULL,'pickup','Belum bayar',0.00,NULL,NULL),
+(4,NULL,'sd','Ambil di toko','QRIS',10000.00,'Menunggu',NULL,'2026-12-12 04:06:47','2026-12-12 04:06:47',1,'GB-20261212120647-FBDD','T1-004','02200202','pickup','Belum bayar',0.00,NULL,NULL);
 ALTER TABLE `orders` ENABLE KEYS;
 UNLOCK TABLES;
 COMMIT;
@@ -154,7 +156,7 @@ CREATE TABLE `products` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -262,4 +264,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-12 20:13:26
+-- Dump completed on 2026-12-16 20:45:25

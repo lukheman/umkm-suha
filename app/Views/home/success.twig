@@ -57,9 +57,13 @@
                 style="max-width:260px;width:100%;border-radius:12px"
               />
             </div>
+            <div class="alert alert-info mb-0 mt-2">
+              <i class="bi bi-upload"></i> Sudah membayar? Unggah bukti pembayaran di halaman Detail Pesanan.
+            </div>
           {% elseif o.payment_method == 'QRIS' %}
             <div class="alert alert-info mb-0 mt-2">
-              <i class="bi bi-qr-code-scan"></i> Scan QRIS {{ o.store_name }}, penjual akan menandai lunas.
+              <i class="bi bi-qr-code-scan"></i> Scan QRIS {{ o.store_name }}, lalu unggah bukti pembayaran di halaman
+              Detail Pesanan.
             </div>
           {% else %}
             <div class="alert alert-info mb-0 mt-2">

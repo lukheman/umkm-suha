@@ -50,7 +50,16 @@
               {% if o.payment_status == 'Lunas' %}
                 <span class="badge bg-success">Lunas</span>
               {% else %}
-                <span class="badge bg-warning text-white">Belum bayar</span>{% if o.status != 'Dibatalkan' %}<br /><a
+                <span class="badge bg-warning text-white">Belum bayar</span>
+                {% if o.payment_proof %}
+                  <br /><a
+                    href="/admin/orderDetail/{{ o.id }}"
+                    class="badge bg-info text-white text-decoration-none mt-1"
+                  >
+                    <i class="bi bi-image"></i> Bukti terkirim
+                  </a>
+                {% endif %}
+                {% if o.status != 'Dibatalkan' %}<br /><a
                   href="/admin/orderPaid/{{ o.id }}"
                   class="btn btn-sm btn-success mt-1"
                 >
