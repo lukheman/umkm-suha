@@ -34,6 +34,9 @@ Aplikasi berjalan langsung dengan PHP built-in server (`composer serve`) dan
 terhubung ke MySQL/MariaDB lokal melalui `.env`. Untuk deployment di
 subdirectory, set `APP_BASE_PATH=/nama-folder` (contoh: `APP_BASE_PATH=/umkm`).
 Bila MySQL berjalan di port selain 3306, isi `DB_PORT` di `.env`.
+Folder `uploads/` di root proyek harus bisa ditulis oleh user web server
+Apache/Nginx (mis. `chmod 775 uploads`) agar foto produk, foto toko, QRIS, dan
+foto kategori hasil upload tampil di situs.
 
 ## 🚀 Fitur
 

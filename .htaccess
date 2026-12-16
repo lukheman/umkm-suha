@@ -14,9 +14,8 @@ RewriteRule ^(?!index\.php$).*\.php$ - [F,L]
 # Logo tersedia langsung di root agar tetap tampil pada hosting yang tidak
 # menerapkan rewrite internal.
 RewriteRule ^logo/(.+)$ - [L]
-# Pertahankan URL publik lama untuk file upload yang masih tersimpan di public/.
-RewriteRule ^uploads/(.+)$ public/uploads/$1 [END]
-RewriteRule ^uploads/(.+)$ public/uploads/$1 [END]
+# Foto upload disimpan langsung di folder uploads/ pada root proyek,
+# sehingga URL /uploads/... bekerja di Apache maupun Nginx tanpa rewrite.
 RewriteRule ^sw\.js$ public/sw.js [END]
 
 # Jangan izinkan public/index.php atau file internal diakses langsung.

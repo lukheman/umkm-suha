@@ -143,7 +143,7 @@ class SellerController extends Controller
 
             return null;
         }
-        $dir = __DIR__.'/../../public/uploads';
+        $dir = __DIR__.'/../../uploads';
         if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
@@ -160,7 +160,7 @@ class SellerController extends Controller
     private function removeLocalImage($path)
     {
         if ($path && str_starts_with($path, '/uploads/')) {
-            @unlink(__DIR__.'/../../public'.$path);
+            @unlink(__DIR__.'/../..'.$path);
         }
     }
 

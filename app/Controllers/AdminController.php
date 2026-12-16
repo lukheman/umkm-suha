@@ -65,7 +65,7 @@ class AdminController extends Controller
 
             return null;
         }
-        $dir = __DIR__.'/../../public/uploads';
+        $dir = __DIR__.'/../../uploads';
         if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
@@ -82,7 +82,7 @@ class AdminController extends Controller
     private function removeLocalImage($path)
     {
         if ($path && str_starts_with($path, '/uploads/')) {
-            @unlink(__DIR__.'/../../public'.$path);
+            @unlink(__DIR__.'/../..'.$path);
         }
     }
 
@@ -204,7 +204,7 @@ class AdminController extends Controller
         if ($store) {
             foreach (Product::where('store_id', $store->id)->get() as $p) {
                 if ($p->image && str_starts_with($p->image, '/uploads/')) {
-                    @unlink(__DIR__.'/../../public'.$p->image);
+                    @unlink(__DIR__.'/../..'.$p->image);
                 }
                 $p->delete();
             }
