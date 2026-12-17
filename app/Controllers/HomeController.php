@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 use Core\Controller;
 use Illuminate\Database\Capsule\Manager as Capsule;
 
@@ -462,7 +463,31 @@ class HomeController extends Controller
         $store = Store::find($o->store_id);
         $o->store_name = $store ? $store->name : 'Toko '.$o->store_id;
         $o->qris_image = $store->qris_image ?? null;
-        $this->view('home/order_detail', ['title' => 'Detail Pesanan '.$o->pickup_code, 'o' => $o, 'store' => $store]);
+
+        // Tautan WhatsApp ke penjual (nomor WA akun pemilik toko).
+        $waLink = null;
+        if ($store) {
+            $seller = User::find($store->user_id);
+            $digits = preg_replace('/\D+/', '', (string) ($seller->phone ?? ''));
+            if ($digits !== '') {
+                if (str_starts_with($digits, '0')) {
+                    $digits = '62'.substr($digits, 1);
+                } elseif (str_starts_with($digits, '8')) {
+                    $digits = '62'.$digits;
+                }
+                $text = 'Halo '.$store->name.', saya '.$o->customer_name
+                    .' ingin bertanya tentang pesanan dengan kode '.$o->pickup_code
+                    .' (total Rp '.number_format((float) $o->total, 0, ',', '.').').';
+                $waLink = 'https://wa.me/'.$digits.'?text='.rawurlencode($text);
+            }
+        }
+
+        $this->view('home/order_detail', [
+            'title' => 'Detail Pesanan '.$o->pickup_code,
+            'o' => $o,
+            'store' => $store,
+            'wa_link' => $waLink,
+        ]);
     }
 
     // Pembeli mengunggah bukti pembayaran QRIS. Akses memakai kode pesanan (tanpa login).

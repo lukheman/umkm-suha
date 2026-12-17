@@ -216,6 +216,11 @@
       </div>
     {% endif %}
 
+    {% if wa_link %}
+      <a href="{{ wa_link|e }}" target="_blank" rel="noopener" class="btn btn-success w-100 mb-2">
+        <i class="bi bi-whatsapp"></i> Hubungi Penjual via WhatsApp
+      </a>
+    {% endif %}
     <a href="/home/track?kode={{ (o.group_code|default(o.pickup_code))|e }}" class="btn btn-secondary w-100 mb-2">
       <i class="bi bi-arrow-left"></i> Kembali ke Lacak Pesanan
     </a>
